@@ -1,5 +1,5 @@
 /* Satz service worker: app shell cache-first, fonts cached at runtime. Bump VERSION on every release. */
-const VERSION = 'satz-v2';
+const VERSION = 'satz-v3';
 const SHELL = ['./', 'index.html', 'css/app.css', 'js/figure.js', 'js/motions.js', 'js/library.js', 'js/plans.js', 'js/app.js',
   'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 

@@ -83,6 +83,40 @@
         D('Full body D', 'Ganzkörper D', 'QV* LT* CM GMD AB DR'), D('Full body E', 'Ganzkörper E', 'HH* DF* MB AD OB CS'), D('Full body F', 'Ganzkörper F', 'GMX* CM* LT QR ST TT')]
     }
   };
+
+  // ---------- classic splits (user can choose; 'auto' = the goal's own program) ----------
+  // slot code: SM[*][=exerciseId]; day.int: h/m/v = heavy / moderate / volume for main lifts
+  const DI = (en, de, s, int) => ({ en, de, s, int });
+  const UPPER_R = 'CM* MB* LT DF DS BS BB TT', LOWER_R = 'QV* HH* GMX HC CG AB AD';
+  const SPLITS = {
+    auto: { en: 'Recommended for my goal', de: 'Empfohlen für mein Ziel', den: 'Built around your goal', dde: 'Auf dein Ziel zugeschnitten', days: [3, 4, 5, 6] },
+    fb: { en: 'Full body', de: 'Ganzkörper', den: 'Whole body each session – best for beginners, lots of cardio, less soreness', dde: 'Ganzer Körper pro Einheit – ideal für Einsteiger, viel Cardio, weniger Muskelkater', days: [3, 4],
+      tpl: n => [D('Full body 1', 'Ganzkörper 1', 'LT* QV* MB CU HC BB TT DS'), D('Full body 2', 'Ganzkörper 2', 'DF* MB* HH QV CM TL BL CS'),
+        D('Full body 3', 'Ganzkörper 3', 'GMX* LT* CM TR DR CG AB'), D('Full body 4', 'Ganzkörper 4', 'HH* CM* LT GMD DS BS OB')].slice(0, n) },
+    ppl: { en: 'Push / Pull / Legs', de: 'Push / Pull / Beine', den: 'Focused sessions – for 6–18 months of training', dde: 'Fokussierte Einheiten – ab ca. 6–18 Monaten Training', days: [3, 6],
+      tpl: n => { const a = [D('Push', 'Drücken', 'CM* CU* DF=db_press DS TT TL ST'), D('Pull', 'Ziehen', 'MB* LT* TR BS BB DR'), D('Legs & abs', 'Beine & Bauch', 'QV* HH* QR HC CS AB GMX')];
+        return n === 6 ? a.concat([D('Push B', 'Drücken B', 'CU* CM* DF=db_press DS TL TT OB'), D('Pull B', 'Ziehen B', 'LT* MB* DR BL BB TR LB'), D('Legs B', 'Beine B', 'GMX* QV* HC GMD CG AD')]) : a; } },
+    ul: { en: 'Upper / Lower', de: 'Ober- / Unterkörper', den: 'Simplest structure: two workouts to learn and repeat', dde: 'Einfachste Struktur: zwei Trainings lernen und wiederholen', days: [3, 4],
+      // 3 days rotates: week A upper-lower-upper, week B lower-upper-lower
+      tpl: (n, parity) => n === 4 ? [D('Upper A', 'Oberkörper A', UPPER_R), D('Lower A', 'Unterkörper A', LOWER_R), D('Upper B', 'Oberkörper B', 'CU* LT* DF=db_press MB DR BL TL'), D('Lower B', 'Unterkörper B', 'GMX* QV* HH QR HC CS ST')]
+        : parity === 'B' ? [D('Lower', 'Unterkörper', LOWER_R), D('Upper', 'Oberkörper', UPPER_R), D('Lower', 'Unterkörper', LOWER_R)]
+          : [D('Upper', 'Oberkörper', UPPER_R), D('Lower', 'Unterkörper', LOWER_R), D('Upper', 'Oberkörper', UPPER_R)], rotates: n => n === 3 },
+    ulu: { en: 'Upper / Lower / Upper', de: 'Ober / Unter / Ober', den: 'More upper-body focus, one leg day', dde: 'Mehr Oberkörper-Fokus, ein Beintag', days: [3],
+      tpl: () => [D('Upper 1', 'Oberkörper 1', 'CM* MB* DF=db_press TR DS DR'), D('Lower', 'Unterkörper', 'QV* HH* GMX HC CG AB'), D('Upper 2', 'Oberkörper 2', 'LT* CU* BS BB TT TL')] },
+    str: { en: 'Strength: heavy / moderate / volume', de: 'Kraft: schwer / mittel / Volumen', den: 'Squat, bench, deadlift, press at three intensities', dde: 'Kniebeuge, Bank, Kreuzheben, Drücken in drei Intensitäten', days: [3], sameMain: true,
+      tpl: () => [DI('Heavy day', 'Schwerer Tag', 'QV*=back_squat CM*=bench_bb HH*=deadlift DF*=ohp', 'h'),
+        DI('Moderate day', 'Mittlerer Tag', 'QV*=back_squat CM*=bench_bb MB*=bb_row DF*=ohp HH*=rdl_bb', 'm'),
+        DI('Volume day', 'Volumentag', 'QV*=back_squat CM*=bench_bb MB*=bb_row DF*=ohp BL TT AB', 'v')] },
+    bro: { en: 'Bodybuilder split', de: 'Bodybuilding-Split', den: 'Chest-shoulders-triceps / back-biceps / legs-abs', dde: 'Brust-Schulter-Trizeps / Rücken-Bizeps / Beine-Bauch', days: [3],
+      tpl: () => [D('Chest, shoulders, triceps', 'Brust, Schultern, Trizeps', 'CM* CU* DF=db_press DS TT TL'), D('Back & biceps', 'Rücken & Bizeps', 'MB* LT* TR BS BB DR'), D('Legs & abs', 'Beine & Bauch', 'QV* HH* QR CS AB GMX')] }
+  };
+  const INTENSITY = { h: { reps: '4–6', sets: 4, rest: 180 }, m: { reps: '6–8', sets: 4, rest: 150 }, v: { reps: '8–12', sets: 3, rest: 120 } };
+  function splitsFor(days) { return Object.keys(SPLITS).filter(k => SPLITS[k].days.includes(+days)); }
+  function recommendedSplit(profile) {
+    if (+profile.days !== 3) return 'auto';
+    if (profile.goal === 'strength') return 'str';
+    return profile.level === 'int' ? 'ppl' : 'fb';
+  }
   const WEEKDAYS = { 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 2, 4, 5], 6: [0, 1, 2, 3, 4, 5] };
   const WARM_MIN = 7, COOL_MIN = 4;
 
@@ -129,18 +163,19 @@
     if (slot.main && pref) { const i = pref.indexOf(ex.id); if (i >= 0) s += 8 - i; }
     return s;
   }
-  function pick(slot, profile, goal, usedWeek) {
+  function pick(slot, profile, goal, usedWeek, sameMain) {
     const g = GOALS[goal];
+    if (slot.id && BY_ID[slot.id]) return BY_ID[slot.id];
     const c = LIST.filter(e => e.sm === slot.sm && !e.cardio).map((e, i) => ({ e, s: score(e, slot, profile, goal) - i * 0.01 }));
     c.sort((a, b) => b.s - a.s);
     if (!c.length) return null;
     // strength repeats its main lifts on purpose; other goals vary within ~4 points
-    if (!g.vary && slot.main) return c[0].e;
+    if ((!g.vary || sameMain) && slot.main) return c[0].e;
     const fresh = c.find(x => !usedWeek.has(x.e.id) && x.s >= c[0].s - 4);
     return (fresh || c[0]).e;
   }
 
-  const parse = s => s.split(' ').map(c => ({ sm: c.replace('*', ''), main: c.endsWith('*') }));
+  const parse = s => s.split(' ').map(c => { const [code, id] = c.split('='); return { sm: code.replace('*', ''), main: code.endsWith('*'), id }; });
 
   // Routines: [{id, pos:'start'|'end', amount, reps, days:'all'|[dayIdx]}]
   function routineItems(routines, dayIdx, pos) {
@@ -149,10 +184,17 @@
   }
 
   // Generate one week fitted to the profile's time window.
-  function generate(profile, routines) {
+  function weekdays(profile) {
+    const w = profile.wdays;
+    return Array.isArray(w) && w.length === +profile.days ? w.slice().sort((a, b) => a - b) : WEEKDAYS[profile.days];
+  }
+  function generate(profile, routines, opts) {
+    opts = opts || {};
     const goal = PROGRAMS[profile.goal] ? profile.goal : 'build';
     const g = GOALS[goal];
-    const tpl = PROGRAMS[goal][profile.days] || PROGRAMS[goal][4];
+    const sp = SPLITS[profile.split] && SPLITS[profile.split].tpl && SPLITS[profile.split].days.includes(+profile.days) ? SPLITS[profile.split] : null;
+    const tpl = sp ? sp.tpl(+profile.days, opts.parity || 'A') : (PROGRAMS[goal][profile.days] || PROGRAMS[goal][4]);
+    const wds = weekdays(profile);
     const tmin = profile.tmin || 45, tmax = Math.max(profile.tmax || 60, tmin);
     const usedWeek = new Set();
     const hasCardioRoutine = d => (routines || []).some(r => BY_ID[r.id] && BY_ID[r.id].cardio && (r.days === 'all' || (r.days || []).includes(d)));
@@ -184,12 +226,13 @@
       };
       slots.forEach((slot, si) => {
         if (taken.has(slot.sm)) return;
-        const ex = pick(slot, profile, goal, usedWeek);
+        const ex = pick(slot, profile, goal, usedWeek, sp && sp.sameMain);
         if (!ex) return;
         const rx = defaultRx(ex, slot.main, profile);
+        if (d.int && slot.main && ex.comp) Object.assign(rx, INTENSITY[d.int]);
         const it = { id: ex.id, sets: rx.sets, reps: rx.reps, rest: rx.rest, main: slot.main && !!ex.comp, sm: slot.sm, pri: si };
         if (budget(sec + itemSeconds(it, profile)) > cap && !it.main && it.sets > 2) it.sets = 2;
-        if (si < (goal === 'strength' && tmax >= 60 ? 5 : 3)) { let k = 0; while (budget(sec + itemSeconds(it, profile)) > cap && k++ < 30 && shrink(it)); }
+        if (si < ((goal === 'strength' || d.int) && tmax >= 60 ? 5 : 3)) { let k = 0; while (budget(sec + itemSeconds(it, profile)) > cap && k++ < 30 && shrink(it)); }
         else if (budget(sec + itemSeconds(it, profile)) > cap) return;
         items.push(it); taken.add(slot.sm); usedWeek.add(ex.id); sec += itemSeconds(it, profile);
       });
@@ -215,7 +258,7 @@
           items.push(it); sec += itemSeconds(it, profile);
         }
       }
-      return { i, en: d.en, de: d.de, wd: WEEKDAYS[profile.days][i], items, slots };
+      return { i, en: d.en, de: d.de, wd: wds[i], int: d.int, items, slots };
     });
     cover(days, profile, goal, usedWeek);
     return days;
@@ -247,15 +290,26 @@
   }
 
   // Generated week + user edits + routines → what the app shows.
-  function resolve(profile, edits, routines) {
-    const gen = generate(profile, routines);
+  function resolve(profile, edits, routines, opts) {
+    opts = opts || {};
+    const gen = generate(profile, routines, opts);
     return gen.map(d => {
       const ed = edits && edits[d.i];
       const core = (ed ? ed : d.items).filter(it => BY_ID[it.id]).map(it => Object.assign({}, it));
+      if (opts.deload) core.forEach(it => { if (!BY_ID[it.id].cardio) it.sets = Math.max(1, Math.ceil(it.sets / 2)); });
       const items = [...routineItems(routines, d.i, 'start'), ...core, ...routineItems(routines, d.i, 'end')]
         .map(it => Object.assign(it, { ex: BY_ID[it.id] }));
       return Object.assign({}, d, { items, edited: !!ed, minutes: minutesOf(items, profile) });
     });
+  }
+
+
+  // Planned weekly sets per muscle group, with simple targets (≥10 large, ≥5 small).
+  const TARGETS = { chest: 10, back: 10, quads: 10, glutes: 10, hams: 8, shoulders: 6, biceps: 5, triceps: 5, calves: 5, core: 5, adductors: 3 };
+  function weeklyVolume(days) {
+    const v = {}; Object.keys(TARGETS).forEach(k => { v[k] = 0; });
+    days.forEach(d => d.items.forEach(it => { const ex = it.ex || BY_ID[it.id]; if (!ex || ex.cardio) return; const g = SM[ex.sm].g; v[g] = (v[g] || 0) + (+it.sets || 0); }));
+    return v;
   }
 
   // Picker options for adding/swapping in a day. Exercises hitting a sub-muscle already in the day are blocked.
@@ -265,5 +319,5 @@
     return LIST.map(e => ({ ex: e, blockedBy: !e.cardio && others[e.sm] ? others[e.sm] : null, current: replaceIdx != null && !!day.items[replaceIdx] && day.items[replaceIdx].id === e.id }));
   }
 
-  window.SatzPlans = { GOALS, PROGRAMS, WEEKDAYS, generate, resolve, options, defaultRx, minutesOf, itemSeconds, WARM_MIN, COOL_MIN };
+  window.SatzPlans = { GOALS, PROGRAMS, SPLITS, TARGETS, splitsFor, recommendedSplit, weeklyVolume, weekdays, WEEKDAYS, generate, resolve, options, defaultRx, minutesOf, itemSeconds, WARM_MIN, COOL_MIN };
 })();

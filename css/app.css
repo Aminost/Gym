@@ -282,3 +282,22 @@ select.sel { width: 100%; height: 42px; border: 1px solid var(--line); border-ra
 .quick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .quick .chip { white-space: normal; text-align: left; }
 .nav button { font-size: 10.5px; }
+
+/* ---------- v3: progression, splits, volume ---------- */
+.sug { margin-top: 6px; font-size: 13px; background: var(--sunk); border-radius: 10px; padding: 6px 9px; display: grid; gap: 1px; }
+.sug b { font-family: var(--mono); font-size: 13px; }
+.sug span { color: var(--muted); font-size: 12px; }
+.sug.up { background: var(--ok-soft); }
+.banner { margin-top: 12px; background: var(--accent-soft); border-radius: 14px; padding: 12px; display: grid; gap: 6px; font-size: 14px; }
+.banner .btn-s { justify-self: start; }
+.rec { margin-left: 8px; font-size: 11px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+.wdays button { padding: 7px 10px; min-width: 42px; }
+.help.warnt { color: var(--warn); }
+.vbars { display: grid; gap: 7px; }
+.vb { display: grid; grid-template-columns: 136px minmax(0, 1fr) 28px; gap: 8px; align-items: center; font-size: 13px; }
+.vl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vt { position: relative; height: 10px; background: var(--sunk); border-radius: 5px; }
+.vf { position: absolute; left: 0; top: 0; bottom: 0; background: var(--warn); border-radius: 5px; }
+.vf.ok { background: var(--ok); }
+.vm { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--fg); opacity: .55; }
+.vb b { text-align: right; font-size: 13px; }

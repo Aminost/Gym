@@ -1,13 +1,34 @@
 /* Satz – app shell: setup, training, library, progress, settings. All data stays on this device. */
 (function () {
   const { SM, GROUPS, EQUIP, LIST, BY_ID } = window.SatzLib;
-  const { GOALS, resolve, options, defaultRx, WARM_MIN, COOL_MIN } = window.SatzPlans;
+  const { GOALS, SPLITS, TARGETS, splitsFor, recommendedSplit, weeklyVolume, weekdays, resolve, options, defaultRx, WARM_MIN, COOL_MIN } = window.SatzPlans;
   const MOT = window.SatzMotions;
   const FIG = window.SatzFigure;
   const KEY = 'satz:v1';
 
   // ---------- text ----------
   const TX = {
+    split: ['Split', 'Trainingsaufteilung'], recommended: ['recommended', 'empfohlen'],
+    splitHelp: ['“Recommended for my goal” uses the program built for your goal. Or pick a classic split.', '„Empfohlen für mein Ziel“ nutzt das Programm zu deinem Ziel. Oder wähle einen klassischen Split.'],
+    trainDays: ['Training days', 'Trainingstage'], pickDays: ['Pick {n} days', 'Wähle {n} Tage'],
+    b2b: ['Back-to-back days – 36–48 h between workouts recovers better.', 'Tage direkt hintereinander – 36–48 Std. Pause zwischen Trainings erholt besser.'],
+    bw: ['Body weight (optional)', 'Körpergewicht (optional)'], bwHelp: ['Only used for your protein target.', 'Nur für dein Protein-Ziel.'],
+    target: ['Today', 'Heute'], addKg: ['+{x} kg – you hit the top of the range', '+{x} kg – obere Wdh.-Zahl geschafft'], addRep: ['+1 rep per set', '+1 Wdh. pro Satz'],
+    holdW: ['same weight, reach {r} reps on every set', 'gleiches Gewicht, {r} Wdh. in jedem Satz schaffen'],
+    warmupSets: ['Warm-up sets', 'Aufwärmsätze'], warmupFirst: ['1–2 light sets first', 'Erst 1–2 leichte Sätze'],
+    rir: ['Stop each set 1–2 reps before failure.', 'Jeden Satz 1–2 Wdh. vor dem Muskelversagen beenden.'],
+    cycle: ['Week {w} of 8', 'Woche {w} von 8'], deload: ['Deload week', 'Entlastungswoche'],
+    deloadOn: ['Deload this week: half the sets, same weights. Recover, then start week 1 heavier.', 'Diese Woche entlasten: halbe Sätze, gleiche Gewichte. Erholen, dann Woche 1 stärker starten.'],
+    deloadSuggest: ['Week 8 – time for an easier week?', 'Woche 8 – Zeit für eine leichtere Woche?'],
+    deloadBtn: ['Deload this week', 'Diese Woche entlasten'], deloadOff: ['Train normally', 'Normal trainieren'],
+    volTitle: ['Sets per muscle / week', 'Sätze pro Muskel / Woche'], volHelp: ['Line = minimum for growth (≥10 big muscles, ≥5 small).', 'Linie = Minimum für Muskelaufbau (≥10 große, ≥5 kleine Muskeln).'],
+    volDone: ['Sets done this week', 'Diese Woche geschafft'],
+    noteRir: ['Effort: stop 1–2 reps short of failure (for muscle: 1–3).', 'Intensität: 1–2 Wdh. vor dem Versagen aufhören (für Muskelaufbau: 1–3).'],
+    noteStick: ['Stick with the plan 6–8 weeks before changing it. Deload in week 8.', 'Bleib 6–8 Wochen beim Plan, bevor du wechselst. In Woche 8 entlasten.'],
+    noteRecover: ['Keep 36–48 h between workouts; avoid back-to-back days.', '36–48 Std. zwischen Trainings; keine Tage direkt hintereinander.'],
+    noteCardio: ['Cardio is optional: 20–30 min easy (bike, rower, walk) on off days or after lifting.', 'Cardio ist optional: 20–30 Min locker (Rad, Rudern, Gehen) an freien Tagen oder nach dem Training.'],
+    noteProtein: ['Protein: 1.6–2.2 g per kg', 'Protein: 1,6–2,2 g pro kg'], perDay: ['per day', 'pro Tag'],
+    whoFor: ['Who it suits', 'Für wen'], cycleLbl: ['Cycle', 'Zyklus'],
     nav_train: ['Workout', 'Training'], nav_plan: ['Plan', 'Plan'], nav_library: ['Library', 'Übungen'], nav_progress: ['Progress', 'Fortschritt'], nav_settings: ['Profile', 'Profil'],
     plan: ['Your program', 'Dein Programm'], weekWord: ['week', 'Woche'], timePer: ['Time per workout', 'Zeit pro Training'], exercise: ['Exercise', 'Übung'], openDay: ['Open', 'Öffnen'],
     notes: ['Notes', 'Hinweise'], noteRest: ['Rest ~60–90 s; heavy compound lifts up to 2–3 min, small exercises less.', 'Pause ~60–90 s; schwere Grundübungen bis 2–3 Min, kleine Übungen weniger.'],
@@ -55,10 +76,10 @@
     restDone: ['Rest over – next set', 'Pause vorbei – nächster Satz'], nextSet: ['Next: set', 'Als Nächstes: Satz'], nextEx: ['Next:', 'Als Nächstes:'],
     blockNote: ['All exercises are open. Greyed-out ones hit a muscle part already in this workout.', 'Alle Übungen stehen offen. Ausgegraute treffen einen Muskelteil, der heute schon drin ist.'],
     progression: ['How to progress', 'So steigerst du dich'],
-    prog1: ['Hit the top of the rep range on every set → add weight next time (≈ +1–2 kg upper body, +2–5 kg legs).', 'Obere Wdh.-Zahl in allen Sätzen geschafft → nächstes Mal mehr Gewicht (≈ +1–2 kg Oberkörper, +2–5 kg Beine).'],
-    prog2: ['Every 6–8 weeks: one lighter week with half the sets.', 'Alle 6–8 Wochen: eine leichtere Woche mit halben Sätzen.'],
+    prog1: ['Add reps first. Top of the rep range on every set → add weight (≈ +2.5 kg upper body, +5 kg legs) and start again at the bottom. The 🎯 line does this for you.', 'Erst Wdh. steigern. Obere Wdh.-Zahl in allen Sätzen → mehr Gewicht (≈ +2,5 kg Oberkörper, +5 kg Beine) und wieder unten anfangen. Die 🎯-Zeile rechnet das für dich.'],
+    prog2: ['Every 8th week: deload – half the sets, same weights.', 'Jede 8. Woche: Entlastung – halbe Sätze, gleiche Gewichte.'],
     kg: ['kg', 'kg'], reps: ['reps', 'Wdh.'], minutes: ['min', 'Min'], plus15: ['+15 s', '+15 s'],
-    finishHint: ['Tick a set when it’s done – the rest timer starts.', 'Hake einen Satz ab, wenn er fertig ist – der Pausentimer startet.']
+    finishHint: ['Tick a set when it’s done – the rest timer starts. Stop each set 1–2 reps before failure.', 'Hake einen Satz ab, wenn er fertig ist – der Pausentimer startet. Jeden Satz 1–2 Wdh. vor dem Versagen beenden.']
   };
   const WD = { en: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], de: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'] };
   const WARM = {
@@ -74,7 +95,7 @@
   let state = { profile: null, edits: {}, routines: [], log: {}, ui: { tab: 'train', day: null } };
   try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') state = Object.assign(state, s); } catch (e) { }
   state.ui = Object.assign({ tab: 'train', day: null }, state.ui || {});
-  state.edits = state.edits || {}; state.routines = state.routines || []; delete state.choices;
+  state.edits = state.edits || {}; state.routines = state.routines || []; state.deload = state.deload || {}; delete state.choices;
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { } }
 
   const lang = () => (state.profile && state.profile.lang) || state.tmpLang || ((navigator.language || 'de').slice(0, 2) === 'de' ? 'de' : 'en');
@@ -82,7 +103,12 @@
   const L = o => (o ? (o[lang()] || o.en) : '');
   const nameOf = ex => (lang() === 'de' ? ex.de : ex.en);
   const amt = s => (lang() === 'de' ? s.replace('/ side', '/ Seite') : s);
-  const planKey = () => { const p = state.profile; return `${p.days}-${p.goal}-${p.level}`; };
+  const planKey = () => { const p = state.profile; const sp = p.split && p.split !== 'auto' && SPLITS[p.split] && SPLITS[p.split].days.includes(+p.days) ? p.split : ''; return `${p.days}-${p.goal}-${p.level}` + (sp ? '-' + sp + (SPLITS[sp].rotates && SPLITS[sp].rotates(+p.days) ? '-' + parity() : '') : ''); };
+  // program cycle: week 1–8 since program start, week 8 = deload
+  function weekNo() { const st = state.programStart || thisMonday(); return Math.max(1, Math.floor((new Date(thisMonday() + 'T12:00:00') - new Date(mondayOf(st) + 'T12:00:00')) / 6048e5) + 1); }
+  const cycleWeek = () => ((weekNo() - 1) % 8) + 1;
+  const parity = () => (weekNo() % 2 ? 'A' : 'B');
+  function deloadNow() { const v = (state.deload || {})[thisMonday()]; return v == null ? false : v; }
 
   // ---------- dates ----------
   const pad2 = n => String(n).padStart(2, '0');
@@ -172,7 +198,8 @@
     return wrap;
   }
   function renderSetup(isEdit) {
-    const draft = Object.assign({ sex: 'f', goal: 'glutes', level: 'beg', days: 4, tmin: 45, tmax: 60, lang: lang() }, state.profile || {});
+    const draft = Object.assign({ sex: 'f', goal: 'glutes', level: 'beg', days: 4, tmin: 45, tmax: 60, split: 'auto', lang: lang() }, state.profile || {});
+    if (!Array.isArray(draft.wdays) || draft.wdays.length !== +draft.days) draft.wdays = weekdays(draft).slice();
     const root = h('div', { class: 'wrap' });
     const draw = () => {
       root.innerHTML = '';
@@ -193,15 +220,39 @@
       form.append(h('div', { class: 'q' }, h('span', { class: 'ql' }, tl('level')),
         segment('level', [['beg', tl('beg')], ['int', tl('int')]], draft.level, v => { draft.level = v; draw(); }), h('span', { class: 'help' }, tl('levelHelp'))));
       form.append(h('div', { class: 'q' }, h('span', { class: 'ql' }, tl('days')),
-        segment('days', [[3, '3'], [4, '4'], [5, '5'], [6, '6']], draft.days, v => { draft.days = +v; draw(); })));
+        segment('days', [[3, '3'], [4, '4'], [5, '5'], [6, '6']], draft.days, v => { draft.days = +v; draft.wdays = weekdays({ days: +v }).slice(); if (!SPLITS[draft.split] || !SPLITS[draft.split].days.includes(+v)) draft.split = 'auto'; draw(); })));
+      // training weekdays
+      const wdBox = h('div', { class: 'seg wdays', id: 'wdays' });
+      WD[draft.lang].forEach((n, i) => wdBox.append(h('button', { type: 'button', id: 'wd-' + i, 'aria-pressed': draft.wdays.includes(i), onclick: () => {
+        if (draft.wdays.includes(i)) draft.wdays = draft.wdays.filter(x => x !== i); else if (draft.wdays.length < draft.days) draft.wdays = draft.wdays.concat(i).sort();
+        draw(); } }, n)));
+      const ws = draft.wdays.slice().sort();
+      const b2b = draft.days <= 4 && ws.length === +draft.days && ws.some((d, k) => k > 0 && d - ws[k - 1] === 1);
+      form.append(h('div', { class: 'q' }, h('span', { class: 'ql' }, tl('trainDays')), wdBox,
+        ws.length !== +draft.days ? h('span', { class: 'help warnt' }, tl('pickDays').replace('{n}', draft.days)) : b2b ? h('span', { class: 'help warnt' }, '⚠️ ' + tl('b2b')) : null));
+      // split
+      const rec = recommendedSplit(draft);
+      const sl = h('div', { class: 'goal-list', id: 'split' });
+      for (const k of splitsFor(draft.days)) {
+        const sp = SPLITS[k];
+        sl.append(h('button', { type: 'button', class: 'goal', id: 'split-' + k, 'aria-pressed': draft.split === k, onclick: () => { draft.split = k; draw(); } },
+          h('b', null, draft.lang === 'de' ? sp.de : sp.en, k === rec ? h('span', { class: 'rec' }, '★ ' + tl('recommended')) : null), h('span', null, draft.lang === 'de' ? sp.dde : sp.den)));
+      }
+      if (splitsFor(draft.days).length > 1) form.append(h('div', { class: 'q' }, h('span', { class: 'ql' }, tl('split')), sl, h('span', { class: 'help' }, tl('splitHelp'))));
       const tsel = (id, val, on) => { const e = h('select', { class: 'sel', id, style: 'margin:0' }, TIME_OPTS.map(v => h('option', { value: v, selected: v === val }, v + ' ' + tl('min')))); e.addEventListener('change', () => on(+e.value)); return e; };
       form.append(h('div', { class: 'q' }, h('span', { class: 'ql' }, tl('timeWindow')),
         h('div', { class: 'trow' }, h('label', null, h('span', null, tl('minLbl')), tsel('tmin', draft.tmin, v => { draft.tmin = v; if (draft.tmax < v) draft.tmax = v; draw(); })),
           h('label', null, h('span', null, tl('maxLbl')), tsel('tmax', draft.tmax, v => { draft.tmax = v; if (draft.tmin > v) draft.tmin = v; draw(); }))),
         h('span', { class: 'help' }, tl('timeHelp'))));
+      const bwIn = h('input', { class: 'search', id: 'bw', inputmode: 'decimal', placeholder: 'kg', value: draft.bw || '' });
+      bwIn.addEventListener('change', () => { draft.bw = num(bwIn.value) || null; });
+      form.append(h('div', { class: 'q' }, h('span', { class: 'ql' }, tl('bw')), bwIn, h('span', { class: 'help' }, tl('bwHelp'))));
       form.append(h('button', { type: 'button', class: 'btn accent', id: 'save-profile', onclick: () => {
-        const p = { sex: draft.sex, goal: draft.goal, level: draft.level, days: draft.days, tmin: draft.tmin, tmax: draft.tmax, lang: draft.lang };
-        const changedPlan = !state.profile || state.profile.days !== p.days || state.profile.goal !== p.goal;
+        const bwv = document.getElementById('bw'); if (bwv) draft.bw = num(bwv.value) || null;
+        const wd = draft.wdays.length === +draft.days ? draft.wdays.slice().sort() : weekdays({ days: draft.days }).slice();
+        const p = { sex: draft.sex, goal: draft.goal, level: draft.level, days: draft.days, tmin: draft.tmin, tmax: draft.tmax, split: draft.split, wdays: wd, bw: draft.bw || null, lang: draft.lang };
+        const changedPlan = !state.profile || state.profile.days !== p.days || state.profile.goal !== p.goal || state.profile.split !== p.split;
+        if (changedPlan || !state.programStart) state.programStart = thisMonday();
         state.profile = p; if (changedPlan) state.ui.day = null; state.ui.tab = 'train'; save(); render(); window.scrollTo(0, 0);
         if (isEdit) toast(t('saved'));
       } }, isEdit ? tl('save') : tl('start')));
@@ -214,9 +265,9 @@
 
   // ---------- training ----------
   const TIME_OPTS = [30, 45, 60, 75, 90, 120];
-  function prof() { return Object.assign({ tmin: 45, tmax: 60 }, state.profile); }
+  function prof() { return Object.assign({ tmin: 45, tmax: 60, split: 'auto' }, state.profile); }
   function edits() { const k = planKey(); return state.edits[k] || (state.edits[k] = {}); }
-  function week() { return resolve(prof(), state.edits[planKey()] || {}, state.routines); }
+  function week() { return resolve(prof(), state.edits[planKey()] || {}, state.routines, { parity: parity(), deload: deloadNow() }); }
   const coreOf = day => day.items.filter(it => !it.fixed).map(it => ({ id: it.id, sets: it.sets, reps: it.reps, rest: it.rest, main: !!it.main, finisher: !!it.finisher }));
   function setCore(dayIdx, core) { edits()[dayIdx] = core; save(); render(); }
   function dayKind(day) {
@@ -246,7 +297,7 @@
     const totalSets = day.items.reduce((a, it) => a + (it.ex.cardio ? 0 : +it.sets || 0), 0);
     const inRange = day.minutes <= p.tmax + 2 && day.minutes >= p.tmin - 5;
     root.append(h('div', { class: 'sess' },
-      h('p', { class: 'eyebrow' }, `${t('day')} ${day.i + 1} ${t('of')} ${w.length} · ${WD[lang()][day.wd]}`),
+      h('p', { class: 'eyebrow' }, `${t('day')} ${day.i + 1} ${t('of')} ${w.length} · ${WD[lang()][day.wd]} · ${t('cycle').replace('{w}', cycleWeek())}`),
       h('h2', null, L(day)),
       h('div', { class: 'tags' },
         h('span', { class: 'tag' + (inRange ? '' : ' warn') }, `⏱ ~${day.minutes} ${t('min')}`),
@@ -257,6 +308,8 @@
           editing ? '✓ ' + t('editDone') : '✎ ' + t('editDay')),
         day.edited ? h('button', { type: 'button', class: 'btn-s', id: 'reset-day', onclick: () => { delete edits()[day.i]; save(); render(); toast(t('resetDone')); } }, '↺ ' + t('resetDay')) : null)));
 
+    if (deloadNow()) root.append(h('div', { class: 'banner' }, h('b', null, '🌙 ' + t('deload')), h('span', null, t('deloadOn')), h('button', { type: 'button', class: 'btn-s', id: 'deload-off', onclick: () => setDeload(false) }, t('deloadOff'))));
+    else if (cycleWeek() === 8 && (state.deload || {})[thisMonday()] == null) root.append(h('div', { class: 'banner' }, h('b', null, '🌙 ' + t('deloadSuggest')), h('span', null, t('deloadOn')), h('button', { type: 'button', class: 'btn-s on', id: 'deload-on', onclick: () => setDeload(true) }, t('deloadBtn'))));
     if (editing) root.append(h('p', { class: 'hint' }, t('editHint')));
     const kind = dayKind(day);
     if (!editing) root.append(listBlock(t('warmup'), `~${WARM_MIN} ${t('min')}`, WARM[kind], 'warm'));
@@ -274,6 +327,41 @@
         h('ul', { class: 'simple' }, h('li', null, t('prog1')), h('li', null, t('prog2')))));
     }
     return root;
+  }
+
+  function setDeload(v) { state.deload = state.deload || {}; state.deload[thisMonday()] = v; save(); render(); }
+
+  // ---------- progression (double progression: reps first, then weight) ----------
+  function range(r) { const m = String(r).match(/^(\d+)\s*[–-]\s*(\d+)$/); if (m) return [+m[1], +m[2]]; const n = parseInt(r, 10); return isFinite(n) && !/s/.test(r) ? [n, n] : null; }
+  const roundTo = (x, st) => Math.round(x / st) * st;
+  function increment(ex) {
+    const lower = ['quads', 'hams', 'glutes', 'adductors', 'calves'].includes(SM[ex.sm].g);
+    if (ex.cat === 'db' || ex.cat === 'kb') return 2;
+    if (ex.cat === 'bb' || ex.cat === 'smith' || ex.cat === 'machine') return lower ? 5 : 2.5;
+    return 2.5;
+  }
+  function suggest(it, last) {
+    const ex = it.ex, rg = range(it.reps);
+    if (!last || !last.length || !rg || ex.cardio || ex.time) return null;
+    const kgs = last.map(s => +s.kg || 0), kg = Math.max(...kgs);
+    const reps = last.filter(s => (+s.kg || 0) === kg).map(s => +s.reps || 0);
+    if (!kg) return null;
+    const enough = last.length >= Math.min(+it.sets || 1, 3);
+    if (enough && reps.every(r => r >= rg[1])) { const inc = increment(ex); return { kg: kg + inc, reps: rg[0], why: t('addKg').replace('{x}', String(inc).replace('.', lang() === 'de' ? ',' : '.')), up: true }; }
+    if (reps.some(r => r < rg[0])) return { kg, reps: rg[0], why: t('holdW').replace('{r}', rg[0]) };
+    return { kg, reps: Math.min(rg[1], Math.min(...reps) + 1), why: t('addRep') };
+  }
+  function warmup(ex, kg) {
+    if (!kg) return null;
+    const bar = ex.cat === 'bb' || ex.cat === 'smith';
+    const steps = bar ? [[0, 10], [0.6, 5], [0.8, 2]] : [[0.5, 8], [0.75, 3]];
+    const out = [];
+    for (const [f, r] of steps) {
+      const w = f === 0 ? 20 : Math.max(bar ? 20 : 2, roundTo(kg * f, bar ? 2.5 : 1));
+      if (w >= kg || (out.length && out[out.length - 1][0] >= w)) continue;
+      out.push([w, r]);
+    }
+    return out.length ? out.map(([w, r]) => `${w}×${r}`).join(' · ') : null;
   }
 
   function weekStrip(w, done, onPick) {
@@ -305,6 +393,9 @@
     const last = lastFor(ex.id, key);
     const el = h('article', { class: 'card' + (it.fixed ? ' fixed' : ''), id: 'card-' + idx });
     const lastTxt = last ? `${t('last')}: ${last.map(s => (s.kg ? s.kg + ' kg × ' : '') + (s.reps || '–')).join(' · ')}` : (ex.cardio ? '' : t('noLast'));
+    const sug = suggest(it, last);
+    const firstMain = day.items.findIndex(x => x.main && !x.fixed) === idx;
+    const wu = it.main && (firstMain || ((range(it.reps) || [9])[0] <= 6)) ? (sug ? warmup(ex, sug.kg) : (firstMain ? t('warmupFirst') : null)) : null;
 
     el.append(h('div', { class: 'card-top' },
       h('button', { type: 'button', class: 'figbtn', 'aria-label': t('howto') + ': ' + nameOf(ex), onclick: () => openDetail(ex) },
@@ -314,6 +405,8 @@
         h('h4', null, nameOf(ex)),
         h('div', { class: 'sm' }, L(SM[ex.sm])),
         h('div', { class: 'rx' }, h('span', null, h('b', null, rxText(it))), it.rest ? h('span', { class: 'muted' }, `${it.rest} s ${t('pause')}`) : null),
+        sug ? h('div', { class: 'sug' + (sug.up ? ' up' : '') }, h('b', null, `🎯 ${t('target')}: ${sug.kg} kg × ${sug.reps}`), h('span', null, sug.why)) : null,
+        wu ? h('div', { class: 'last' }, `🔥 ${t('warmupSets')}: ${wu}`) : null,
         lastTxt ? h('div', { class: 'last' }, lastTxt) : null,
         h('div', { class: 'card-actions' },
           coreIdx >= 0 ? h('button', { type: 'button', class: 'linkbtn', id: `swap-${idx}`, onclick: () => openPicker(day.i, coreIdx) }, '⇄ ' + t('swap')) : null,
@@ -329,8 +422,8 @@
       const cur = rows[s] || {};
       const ph = last && last[Math.min(s, last.length - 1)] || {};
       const row = h('div', { class: 'setrow' + (cur.done ? ' done' : '') });
-      const kgIn = h('input', { id: `kg-${idx}-${s}`, inputmode: 'decimal', autocomplete: 'off', placeholder: ex.cardio ? '' : (ph.kg || ''), value: cur.kg || '', 'aria-label': `${nameOf(ex)} ${t('kg')} ${s + 1}` });
-      const repIn = h('input', { id: `reps-${idx}-${s}`, inputmode: 'numeric', autocomplete: 'off', placeholder: ex.cardio ? (parseInt(it.reps, 10) || '') : (ph.reps || ''), value: cur.reps || '', 'aria-label': `${nameOf(ex)} ${t('reps')} ${s + 1}` });
+      const kgIn = h('input', { id: `kg-${idx}-${s}`, inputmode: 'decimal', autocomplete: 'off', placeholder: ex.cardio ? '' : (sug ? sug.kg : (ph.kg || '')), value: cur.kg || '', 'aria-label': `${nameOf(ex)} ${t('kg')} ${s + 1}` });
+      const repIn = h('input', { id: `reps-${idx}-${s}`, inputmode: 'numeric', autocomplete: 'off', placeholder: ex.cardio ? (parseInt(it.reps, 10) || '') : (sug ? sug.reps : (ph.reps || '')), value: cur.reps || '', 'aria-label': `${nameOf(ex)} ${t('reps')} ${s + 1}` });
       const write = (patch) => {
         const ss = state.log[key] || (state.log[key] = { sets: {} });
         const arr = ss.sets[ex.id] || (ss.sets[ex.id] = []);
@@ -516,7 +609,8 @@
     const eqs = [...new Set(w.flatMap(d => d.items.map(it => it.ex.cat)))].map(c => L(EQUIP[c]));
     const mins = w.map(d => d.minutes);
     root.append(h('div', { class: 'facts' },
-      fact(t('goal'), L(g)), fact(t('days'), `${p.days}× / ${t('weekWord')}`),
+      fact(t('goal'), L(g)), fact(t('split'), L(SPLITS[SPLITS[p.split] && SPLITS[p.split].days.includes(+p.days) ? p.split : 'auto'])),
+      fact(t('days'), `${p.days}× / ${t('weekWord')}`), fact(t('cycleLbl'), t('cycle').replace('{w}', cycleWeek()) + (deloadNow() ? ' · ' + t('deload') : '')),
       fact(t('timePer'), `${Math.min(...mins)}–${Math.max(...mins)} ${t('min')}`), fact(t('level'), t(p.level)),
       fact(t('equipment'), eqs.join(', '), true)));
     root.append(h('div', { class: 'sched' }, WD[lang()].map((n, i) => { const d = w.find(x => x.wd === i); return h('div', { class: 'sd' + (d ? ' on' : '') }, h('b', null, n), h('span', null, d ? `${t('day')} ${d.i + 1}` : t('restDay'))); })));
@@ -531,9 +625,26 @@
           h('button', { type: 'button', class: 'btn-s', onclick: () => { state.ui.tab = 'train'; state.ui.day = d.i; save(); render(); window.scrollTo(0, 0); } }, t('openDay') + ' →')),
         h('div', { class: 'tscroll' }, tb)));
     }
+    root.append(h('section', { class: 'panel' }, h('h3', null, t('volTitle')), volBars(weeklyVolume(w)), h('p', { class: 'muted', style: 'font-size:12px;margin:8px 0 0' }, t('volHelp'))));
+    root.append(h('div', { class: 'btn-row', style: 'margin-top:12px' }, h('button', { type: 'button', class: 'btn ghost', id: 'plan-deload', onclick: () => setDeload(!deloadNow()) }, deloadNow() ? '☀️ ' + t('deloadOff') : '🌙 ' + t('deloadBtn'))));
+    const prot = p.bw ? ` → ${Math.round(p.bw * 1.6)}–${Math.round(p.bw * 2.2)} g ${t('perDay')}` : '';
     root.append(h('section', { class: 'panel' }, h('h3', null, t('notes')),
-      h('ul', { class: 'simple' }, h('li', null, t('noteRest')), h('li', null, t('prog1')), h('li', null, t('prog2')), h('li', null, t('noteEdit')))));
+      h('ul', { class: 'simple' }, h('li', null, '⏱ ', t('noteRest')), h('li', null, '💪 ', t('noteRir')), h('li', null, '📈 ', t('prog1')), h('li', null, '🌙 ', t('prog2')),
+        h('li', null, '📅 ', t('noteStick')), h('li', null, '😴 ', t('noteRecover')), h('li', null, '🚲 ', t('noteCardio')), h('li', null, '🥩 ', t('noteProtein') + prot), h('li', null, '✎ ', t('noteEdit')))));
     return root;
+  }
+  // horizontal bars: sets per muscle group with the minimum target as a tick
+  function volBars(vol) {
+    const keys = Object.keys(TARGETS);
+    const max = Math.max(20, ...keys.map(k => vol[k] || 0));
+    const box = h('div', { class: 'vbars' });
+    for (const k of keys) {
+      const v = vol[k] || 0, tg = TARGETS[k], ok = v >= tg;
+      box.append(h('div', { class: 'vb' }, h('span', { class: 'vl' }, L(GROUPS[k])),
+        h('div', { class: 'vt' }, h('div', { class: 'vf' + (ok ? ' ok' : '') , style: `width:${(100 * v / max).toFixed(1)}%` }), h('div', { class: 'vm', style: `left:${(100 * tg / max).toFixed(1)}%` })),
+        h('b', { class: 'mono' }, String(v))));
+    }
+    return box;
   }
   function fact(k, v, wide) { return h('div', { class: 'fact' + (wide ? ' wide' : '') }, h('span', null, k), h('b', null, v)); }
 
@@ -661,6 +772,9 @@
       h('div', { class: 'stat' }, h('b', null, vol >= 10000 ? (vol / 1000).toFixed(1) + 'k' : String(Math.round(vol))), h('span', null, t('volume')))));
 
     if (!sessions.length) { root.append(h('div', { class: 'panel' }, h('div', { class: 'empty' }, t('noData')))); return root; }
+    const doneVol = {};
+    for (const k of sessions) if (mondayOf(k.split('#')[0]) === mon) for (const [id, arr] of Object.entries(state.log[k].sets)) { const ex = BY_ID[id]; if (!ex || ex.cardio) continue; const g = SM[ex.sm].g; doneVol[g] = (doneVol[g] || 0) + arr.filter(isDoneSet).length; }
+    root.append(h('div', { class: 'panel' }, h('h3', null, t('volDone')), volBars(doneVol), h('p', { class: 'muted', style: 'font-size:12px;margin:8px 0 0' }, t('volHelp'))));
 
     // workouts per week
     const p1 = h('div', { class: 'panel' }, h('h3', null, t('perWeek')));
@@ -776,7 +890,7 @@
     });
     root.append(del);
     root.append(h('p', { class: 'muted', style: 'font-size:13px;margin:22px 0 8px' }, t('install')));
-    root.append(h('p', { class: 'muted', style: 'font-size:12px;margin:0 0 20px' }, 'Satz · v2'));
+    root.append(h('p', { class: 'muted', style: 'font-size:12px;margin:0 0 20px' }, 'Satz · v3'));
     return root;
   }
   function exportData() {

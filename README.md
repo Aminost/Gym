@@ -10,6 +10,9 @@ A small offline training app (PWA) for the gym: a weekly plan for 3–6 days, an
 - **Time window:** set a minimum and maximum workout length; the generator adds or removes exercises and sets to fit (warm-up, cool-down and routines included). Every main muscle group is covered each week.
 - **Edit anything:** open a day → *Edit day*: reorder, swap, remove, add any exercise from the library, change sets/reps/rest. *Reset* restores the suggestion. Exercises hitting a muscle part already in the workout are greyed out.
 - **Fixed routines:** e.g. incline treadmill walk 10 min after every workout – set in Profile, added to every (or chosen) workout.
+- **Splits:** recommended-for-goal or a classic split – full body, push/pull/legs, upper/lower (3 days rotates weekly), upper/lower/upper, strength heavy/moderate/volume, bodybuilder split. Pick your own training weekdays (warning for back-to-back days).
+- **Smart progression:** 🎯 shows today's target from last time (reps first, then +2.5 kg upper / +5 kg legs), plus warm-up sets for the main lifts.
+- **8-week cycle:** week counter, deload suggestion in week 8 (half the sets), weekly sets per muscle vs. minimum targets, protein target from body weight.
 - **Plan tab:** the whole week as a program sheet (exercise · sets · reps), like a printed workout plan.
 - **Library:** ~150 exercises, each with a mannequin animation that highlights the target muscle, plus equipment filters.
 - **Log:** weight and reps per set, last-time values, rest timer. Progress tab shows workouts per week and the heaviest set per exercise over time.
