@@ -83,6 +83,8 @@
     pyramid: ['Pyramid', 'Pyramide'], dropSet: ['Drop set', 'Drop-Satz'], sameKg: ['Same for all', 'Alle gleich'],
     needKg: ['Enter a weight for set 1 (or Plan kg) first', 'Erst ein Gewicht für Satz 1 (oder Plan-kg) eintragen'],
     perSetHelp: ['Pyramid: +{x} kg each set. Drop set: −10 % each set. Empty fields use Plan kg.', 'Pyramide: +{x} kg pro Satz. Drop-Satz: −10 % pro Satz. Leere Felder nutzen Plan-kg.'],
+    addKgAll: ['+{x} kg on every set – you hit the top of the range', '+{x} kg auf jeden Satz – obere Wdh.-Zahl geschafft'],
+    applyPlan: ['Update my plan', 'Plan übernehmen'], planUpdated: ['Plan updated', 'Plan aktualisiert'],
     perSetWhy: ['planned per set – placeholders show each set', 'pro Satz geplant – die Felder zeigen jeden Satz'], planned: ['Planned', 'Geplant'], planKgHelp: ['Optional: your planned weight. Used as the target until you have logged this exercise.', 'Optional: dein geplantes Gewicht. Gilt als Ziel, bis du die Übung einmal eingetragen hast.'],
     share: ['Share', 'Teilen'], shareWorkout: ['Share today’s workout', 'Heutiges Training teilen'], moved: ['moved', 'bewegt'], sharePlan: ['Share plan', 'Plan teilen'], shareDay: ['Share this day', 'Diesen Tag teilen'], editInPlan: ['Edit', 'Bearbeiten'],
     copied: ['Copied – paste it into any chat', 'Kopiert – in einen Chat einfügen'], copyHere: ['Copy this text and link:', 'Diesen Text und Link kopieren:'],
@@ -384,6 +386,20 @@
     if (reps.some(r => r < rg[0])) return { kg, reps: rg[0], why: t('holdW').replace('{r}', rg[0]) };
     return { kg, reps: Math.min(rg[1], Math.min(...reps) + 1), why: t('addRep') };
   }
+  // Per-set plans progress as a whole: top of the range on every set → every set +increment.
+  function suggestPerSet(it, last, pss) {
+    const rg = range(it.reps);
+    if (!last || !last.length || !rg || it.ex.cardio || it.ex.time) return null;
+    const n = pss.length, inc = increment(it.ex);
+    const reps = last.slice(0, n).map(x => +x.reps || 0);
+    const base = { kgs: pss, kg: pss[0], txt: kgText(it) };
+    if (last.length >= n && reps.every(r => r >= rg[1])) {
+      const a = pss.map(x => (x ? x + inc : x));
+      return { kgs: a, kg: a[0], txt: a.map(x => (x ? fmtKg(x) : '–')).join('/'), reps: rg[0], why: t('addKgAll').replace('{x}', fmtKg(inc)), up: true };
+    }
+    if (reps.some(r => r < rg[0])) return Object.assign(base, { reps: rg[0], why: t('holdW').replace('{r}', rg[0]) });
+    return Object.assign(base, { reps: Math.min(rg[1], Math.min(...reps) + 1), why: t('addRep') });
+  }
   function warmup(ex, kg) {
     if (!kg) return null;
     const bar = ex.cat === 'bb' || ex.cat === 'smith';
@@ -428,8 +444,15 @@
     const lastTxt = last ? `${t('last')}: ${last.map(s => (s.kg ? s.kg + ' kg × ' : '') + (s.reps || '–')).join(' · ')}` : (ex.cardio ? '' : t('noLast'));
     const hasPlan = !ex.cardio && !!kgText(it);
     const pss = perSetPlan(it);
-    const sug = suggest(it, last) || (hasPlan && !(last && last.length) ? { kg: planAt(it, 0), txt: kgText(it), reps: (range(it.reps) || [''])[0], why: pss ? t('perSetWhy') : t('planned'), plan: true } : null);
-    const planLine = hasPlan && sug && !sug.plan ? h('div', { class: 'last' }, `📋 ${t('planned')}: ${kgText(it)} kg`) : null;
+    const sug = (pss ? suggestPerSet(it, last, pss) : suggest(it, last)) || (hasPlan && !(last && last.length) ? { kg: planAt(it, 0), txt: kgText(it), reps: (range(it.reps) || [''])[0], why: pss ? t('perSetWhy') : t('planned'), plan: true } : null);
+    const planLine = hasPlan && sug && !sug.plan && (sug.up || !sug.kgs) ? h('div', { class: 'last' }, `📋 ${t('planned')}: ${kgText(it)} kg`) : null;
+    const same = sug && (sug.kgs ? pss && sug.kgs.every((x, i) => x === pss[i]) : planAt(it, 0) >= sug.kg);
+    const canApply = hasPlan && sug && sug.up && !same && coreIdx >= 0;
+    const applyBtn = canApply ? h('button', { type: 'button', class: 'btn-s on apply', id: `apply-${idx}`, onclick: () => {
+      const c = coreOf(day), item = c[coreIdx]; if (!item) return;
+      if (sug.kgs) { item.kgs = sug.kgs.slice(); item.kg = sug.kgs[0]; } else { item.kg = sug.kg; delete item.kgs; }
+      setCore(day.i, c); toast(t('planUpdated'));
+    } }, '📋 ' + t('applyPlan')) : null;
     const firstMain = day.items.findIndex(x => x.main && !x.fixed) === idx;
     const wu = it.main && (firstMain || ((range(it.reps) || [9])[0] <= 6)) ? (sug ? warmup(ex, sug.kg) : (firstMain ? t('warmupFirst') : null)) : null;
 
@@ -442,7 +465,7 @@
         h('div', { class: 'sm' }, L(SM[ex.sm])),
         h('div', { class: 'rx' }, h('span', null, h('b', null, rxText(it))), it.rest ? h('span', { class: 'muted' }, `${it.rest} s ${t('pause')}`) : null),
         sug ? h('div', { class: 'sug' + (sug.up ? ' up' : '') }, h('b', null, `${sug.plan ? '📋' : '🎯'} ${t('target')}: ${sug.txt || fmtKg(sug.kg)} kg${sug.reps ? ' × ' + sug.reps : ''}`), h('span', null, sug.why)) : null,
-        planLine,
+        planLine, applyBtn,
         wu ? h('div', { class: 'last' }, `🔥 ${t('warmupSets')}: ${wu}`) : null,
         lastTxt ? h('div', { class: 'last' }, lastTxt) : null,
         h('div', { class: 'card-actions' },
@@ -461,7 +484,7 @@
       const cur = rows[s] || {};
       const ph = last && last[Math.min(s, last.length - 1)] || {};
       const row = h('div', { class: 'setrow' + (cur.done ? ' done' : '') });
-      const kgIn = h('input', { id: `kg-${idx}-${s}`, inputmode: 'decimal', autocomplete: 'off', placeholder: ex.cardio ? '' : (pss ? fmtKg(planAt(it, s)) : sug ? fmtKg(sug.kg) : (ph.kg || '')), value: cur.kg || '', 'aria-label': `${nameOf(ex)} ${t('kg')} ${s + 1}` });
+      const kgIn = h('input', { id: `kg-${idx}-${s}`, inputmode: 'decimal', autocomplete: 'off', placeholder: ex.cardio ? '' : (sug && sug.kgs ? (sug.kgs[s] ? fmtKg(sug.kgs[s]) : '') : pss ? fmtKg(planAt(it, s)) : sug ? fmtKg(sug.kg) : (ph.kg || '')), value: cur.kg || '', 'aria-label': `${nameOf(ex)} ${t('kg')} ${s + 1}` });
       const repIn = h('input', { id: `reps-${idx}-${s}`, inputmode: 'numeric', autocomplete: 'off', placeholder: ex.cardio ? (parseInt(it.reps, 10) || '') : (sug ? sug.reps : (ph.reps || '')), value: cur.reps || '', 'aria-label': `${nameOf(ex)} ${t('reps')} ${s + 1}` });
       const write = (patch) => {
         const ss = state.log[key] || (state.log[key] = { sets: {} });

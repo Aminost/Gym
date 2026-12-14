@@ -325,3 +325,4 @@ select.sel { width: 100%; height: 42px; border: 1px solid var(--line); border-ra
 .psgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); gap: 8px; margin-top: 8px; }
 .psbtns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
 .pshelp { font-size: 12px; margin: 8px 0 0; }
+.apply { margin-top: 6px; justify-self: start; }
