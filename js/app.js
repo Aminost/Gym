@@ -94,7 +94,8 @@
     badLink: ['This share link is broken.', 'Dieser Link ist fehlerhaft.'], shareHelp: ['Sends the whole week (exercises, sets, reps, rest and planned kg) as text plus a link. Opening the link in Satz imports the plan.', 'Schickt die ganze Woche (Übungen, Sätze, Wdh., Pause und geplante kg) als Text plus Link. Wer den Link in Satz öffnet, kann den Plan übernehmen.'],
     instructions: ['Step by step', 'Schritt für Schritt'], tips: ['Form tips', 'Technik-Tipps'], quick: ['Quick cues', 'Kurz-Hinweise'],
     primary: ['Main muscles', 'Hauptmuskeln'], secondary: ['Also works', 'Auch beteiligt'],
-    photo: ['Picture', 'Bild'], anim: ['Muscle animation', 'Muskel-Animation'], loadingData: ['Loading exercise pictures…', 'Lade Übungsbilder…'],
+    photo: ['Picture', 'Bild'], anim: ['Muscle animation', 'Muskel-Animation'], rdbOffline: ['Exercise pictures need internet once – they load next time you are online.', 'Übungsbilder brauchen einmal Internet – sie laden, sobald du online bist.'],
+    loadingData: ['Loading exercise pictures…', 'Lade Übungsbilder…'],
     credit: ['Exercise pictures & instructions by', 'Übungsbilder & Anleitungen von'], moreEx: ['RepDB exercises', 'RepDB-Übungen'],
     kg: ['kg', 'kg'], reps: ['reps', 'Wdh.'], minutes: ['min', 'Min'], plus15: ['+15 s', '+15 s'],
     finishHint: ['Tick a set when it’s done – the rest timer starts. Stop each set 1–2 reps before failure.', 'Hake einen Satz ab, wenn er fertig ist – der Pausentimer startet. Jeden Satz 1–2 Wdh. vor dem Versagen beenden.']
@@ -114,7 +115,18 @@
   try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s === 'object') state = Object.assign(state, s); } catch (e) { }
   state.ui = Object.assign({ tab: 'train', day: null }, state.ui || {});
   state.edits = state.edits || {}; state.routines = state.routines || []; state.deload = state.deload || {}; delete state.choices;
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { } }
+  state.exCache = state.exCache || {};
+  for (const id in state.exCache) { const ex = state.exCache[id]; if (!BY_ID[id] && ex && ex.id === id && SM[ex.sm]) { BY_ID[id] = ex; LIST.push(ex); } }
+  // remember RepDB-only exercises that the plan or routines use, so they survive offline starts
+  function cacheExtras() {
+    const ids = new Set();
+    for (const k in state.edits) for (const d in state.edits[k]) (state.edits[k][d] || []).forEach(it => it && ids.add(it.id));
+    (state.routines || []).forEach(r => ids.add(r.id));
+    const keep = {};
+    ids.forEach(id => { if (typeof id === 'string' && id.startsWith('r:')) { const ex = BY_ID[id] || state.exCache[id]; if (ex) keep[id] = ex; } });
+    state.exCache = keep;
+  }
+  function save() { cacheExtras(); try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { } }
 
   const lang = () => (state.profile && state.profile.lang) || state.tmpLang || ((navigator.language || 'de').slice(0, 2) === 'de' ? 'de' : 'en');
   const t = k => (TX[k] ? TX[k][lang() === 'de' ? 1 : 0] : k);
@@ -301,7 +313,11 @@
   const planAt = (it, s) => (it.kgs && +it.kgs[s] > 0 ? +it.kgs[s] : (+it.kg || 0));
   const perSetPlan = it => { if (!it.kgs) return null; const n = +it.sets || 1; const a = []; for (let i = 0; i < n; i++) a.push(planAt(it, i)); return a.some(x => x) && a.some(x => x !== a[0]) ? a : null; };
   const kgText = it => { const a = perSetPlan(it); if (a) return a.map(x => (x ? fmtKg(x) : '–')).join('/'); const k = planAt(it, 0); return k ? fmtKg(k) : ''; };
-  function setCore(dayIdx, core) { edits()[dayIdx] = core; save(); render(); }
+  function setCore(dayIdx, core) {
+    // exercises whose data isn't loaded yet are not shown, so carry them over instead of losing them
+    const missing = (edits()[dayIdx] || []).filter(it => it && !BY_ID[it.id]);
+    edits()[dayIdx] = core.concat(missing); save(); render();
+  }
   function dayKind(day) {
     let lo = 0, up = 0;
     for (const it of day.items) { const g = SM[it.ex.sm].g; if (['glutes', 'quads', 'hams', 'adductors', 'calves'].includes(g)) lo++; else if (g !== 'core' && g !== 'cardio') up++; }
@@ -394,7 +410,7 @@
     const reps = last.slice(0, n).map(x => +x.reps || 0);
     const base = { kgs: pss, kg: pss[0], txt: kgText(it) };
     if (last.length >= n && reps.every(r => r >= rg[1])) {
-      const a = pss.map(x => (x ? x + inc : x));
+      const a = pss.map((x, i) => { const b = (last[i] && +last[i].kg) || x; return b ? b + inc : x; });
       return { kgs: a, kg: a[0], txt: a.map(x => (x ? fmtKg(x) : '–')).join('/'), reps: rg[0], why: t('addKgAll').replace('{x}', fmtKg(inc)), up: true };
     }
     if (reps.some(r => r < rg[0])) return Object.assign(base, { reps: rg[0], why: t('holdW').replace('{r}', rg[0]) });
@@ -874,7 +890,7 @@
     q.addEventListener('input', () => { ui.libQ = q.value; draw(); });
     root.append(q, gChips, eChips, list);
     draw();
-    root.append(RDB.ready() ? credit() : h('p', { class: 'credit' }, t('loadingData')));
+    root.append(RDB.ready() ? credit() : h('p', { class: 'credit' }, rdbFailed ? t('rdbOffline') : t('loadingData')));
     return root;
   }
 
@@ -1149,10 +1165,19 @@
     if (!m) return;
     const clear = () => { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; } };
     let pl;
-    try { pl = JSON.parse(b64d(m[1])); if (!pl || pl.v !== 1 || !pl.p || !Array.isArray(pl.d) || !GOALS[pl.p.goal] || pl.d.length !== +pl.p.days) throw 0; }
+    try {
+      pl = JSON.parse(b64d(m[1]));
+      if (!pl || pl.v !== 1 || !pl.p || !Array.isArray(pl.d) || !GOALS[pl.p.goal] || ![3, 4, 5, 6].includes(pl.d.length) || pl.d.length !== +pl.p.days) throw 0;
+      if (!pl.d.every(items => Array.isArray(items) && items.length <= 30 && items.every(r => Array.isArray(r) && typeof r[0] === 'string' && r[0].length < 80))) throw 0;
+      const w = pl.p.wdays;
+      if (!(Array.isArray(w) && w.length === pl.d.length && w.every(x => Number.isInteger(x) && x >= 0 && x <= 6) && new Set(w).size === w.length)) pl.p.wdays = null;
+      const tm = x => (Number.isFinite(+x) && +x >= 15 && +x <= 240 ? +x : null);
+      pl.p.tmin = tm(pl.p.tmin) || 45; pl.p.tmax = Math.max(tm(pl.p.tmax) || 60, pl.p.tmin);
+      if (!(SPLITS[pl.p.split] && SPLITS[pl.p.split].days.includes(pl.d.length))) pl.p.split = 'auto';
+    }
     catch (e) { clear(); toast(t('badLink')); return; }
     const nm = id => (BY_ID[id] ? nameOf(BY_ID[id]) : id.replace(/^r:/, '').replace(/[-_]/g, ' '));
-    const wds = Array.isArray(pl.p.wdays) && pl.p.wdays.length === pl.d.length ? pl.p.wdays : weekdays({ days: pl.d.length });
+    const wds = pl.p.wdays ? pl.p.wdays.slice().sort((a, b) => a - b) : weekdays({ days: pl.d.length });
     const body = h('div', null, h('p', { class: 'muted', style: 'margin:0 0 10px' }, t('sharedLead')),
       h('div', { class: 'facts' }, fact(t('goal'), L(GOALS[pl.p.goal])), fact(t('days'), `${pl.p.days}× / ${t('weekWord')}`)),
       pl.d.map((items, i) => h('section', { class: 'panel pday' }, h('p', { class: 'eyebrow' }, `${t('day')} ${i + 1} · ${WD[lang()][wds[i]]}`),
@@ -1161,8 +1186,8 @@
         h('button', { type: 'button', class: 'btn ghost', id: 'shared-cancel', onclick: () => { clear(); closeSheet(); } }, t('cancel')),
         h('button', { type: 'button', class: 'btn accent', id: 'shared-use', onclick: () => {
           const base = Object.assign({ sex: 'f', lang: lang(), bw: null }, state.profile || {});
-          state.profile = Object.assign(base, { goal: pl.p.goal, level: pl.p.level === 'int' ? 'int' : 'beg', days: pl.d.length, split: SPLITS[pl.p.split] ? pl.p.split : 'auto',
-            wdays: wds.slice(), tmin: +pl.p.tmin || 45, tmax: +pl.p.tmax || 60 });
+          state.profile = Object.assign(base, { goal: pl.p.goal, level: pl.p.level === 'int' ? 'int' : 'beg', days: pl.d.length, split: pl.p.split,
+            wdays: wds.slice(), tmin: pl.p.tmin, tmax: pl.p.tmax });
           state.programStart = thisMonday();
           const ed = {};
           pl.d.forEach((items, i) => { ed[i] = items.filter(r => r && typeof r[0] === 'string').map(r => Object.assign({ id: r[0], sets: Math.max(1, Math.min(10, +r[1] || 3)), reps: String(r[2] || '10'), rest: +r[3] || 60, main: !!(r[5] & 1), finisher: !!(r[5] & 2) }, Array.isArray(r[4]) ? { kg: +r[4][0] || 0, kgs: r[4].slice(0, 10).map(x => Math.max(0, +x || 0)) } : +r[4] > 0 ? { kg: +r[4] } : {})); });
@@ -1171,6 +1196,7 @@
           save(); clear(); closeSheet(); render(); window.scrollTo(0, 0); toast(t('planImported'));
         } }, t('usePlan'))));
     openSheet(t('sharedPlan'), body, 'shared');
+    sheetEls[0].addEventListener('click', clear); sheetEls[1].querySelector('.close').addEventListener('click', clear);
   }
 
   // ---------- RepDB: extra exercises, pictures, instructions ----------
@@ -1184,8 +1210,10 @@
       const typing = a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT');
       if (!sheetEls && !typing) render();
       else if (sheetEls && sheetEls[1].id === 'shared') checkSharedPlan();
-    }).catch(() => { });
+    }).catch(() => { rdbFailed = true; if (state.ui.tab === 'library' && !sheetEls) render(); });
   }
+  let rdbFailed = false;
+  window.addEventListener('online', () => { if (!RDB.ready()) { rdbFailed = false; boot(); } });
 
   render();
   checkSharedPlan();
