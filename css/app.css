@@ -247,7 +247,7 @@ select.sel { width: 100%; height: 42px; border: 1px solid var(--line); border-ra
 .ib { width: 31px; height: 31px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); font-size: 16px; font-weight: 700; line-height: 1; display: grid; place-items: center; padding: 0; }
 .ib:disabled { opacity: .35; }
 .ib.del { color: #C33; }
-.ectl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ectl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .ef { display: grid; gap: 4px; font-size: 12px; color: var(--muted); min-width: 0; }
 .stp { display: flex; align-items: center; justify-content: space-between; gap: 4px; border: 1px solid var(--line); border-radius: 10px; padding: 3px; background: var(--bg); }
 .stp b { font-size: 16px; color: var(--fg); }
@@ -301,3 +301,23 @@ select.sel { width: 100%; height: 42px; border: 1px solid var(--line); border-ra
 .vf.ok { background: var(--ok); }
 .vm { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--fg); opacity: .55; }
 .vb b { text-align: right; font-size: 13px; }
+
+/* ---------- RepDB pictures, detail sheet, sharing ---------- */
+.ph { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; border-radius: inherit; background: #fff; }
+.ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ph.two img:nth-child(2) { animation: phfade 2.6s ease-in-out infinite; }
+.ph.empty { display: grid; place-items: center; background: var(--sunk); font-size: 22px; }
+.ph.big { border-radius: 18px; }
+@keyframes phfade { 0%, 30% { opacity: 0; } 50%, 80% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ph.two img:nth-child(2) { animation: none; opacity: 0; } }
+.figbtn .ph { border-radius: 12px; }
+.dtoggle { display: flex; justify-content: center; margin: -4px 0 12px; }
+.desc { font-size: 15px; line-height: 1.45; margin: 10px 0 12px; }
+.dh { font-size: 14px; margin: 16px 0 8px; }
+.cues.tips { list-style: '✓  '; }
+.credit { font-size: 12px; color: var(--muted); margin: 18px 0 6px; }
+.credit a { color: inherit; }
+.pday-a { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.tlink { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-align: left; text-decoration: underline dotted var(--line); text-underline-offset: 3px; cursor: pointer; }
+.sharebox { width: 100%; font-family: var(--mono); font-size: 12px; min-height: 180px; }
+.share-panel .btn { width: 100%; }

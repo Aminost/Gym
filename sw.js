@@ -1,6 +1,6 @@
-/* Satz service worker: app shell cache-first, fonts cached at runtime. Bump VERSION on every release. */
-const VERSION = 'satz-v3';
-const SHELL = ['./', 'index.html', 'css/app.css', 'js/figure.js', 'js/motions.js', 'js/library.js', 'js/plans.js', 'js/app.js',
+/* Satz service worker: app shell cache-first; fonts and RepDB exercise data/pictures cached at runtime (offline after first view). Bump VERSION on every release. */
+const VERSION = 'satz-v4';
+const SHELL = ['./', 'index.html', 'css/app.css', 'js/figure.js', 'js/motions.js', 'js/library.js', 'js/repdb.js', 'js/plans.js', 'js/app.js',
   'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -14,7 +14,8 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   const isFont = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
-  if (url.origin !== location.origin && !isFont) return;
+  const isRepDB = url.hostname === 'exercise-dataset.com';
+  if (url.origin !== location.origin && !isFont && !isRepDB) return;
   e.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => {
     const net = fetch(req).then(res => {
       if (res && (res.ok || res.type === 'opaque')) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }

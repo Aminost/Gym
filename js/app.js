@@ -4,6 +4,7 @@
   const { GOALS, SPLITS, TARGETS, splitsFor, recommendedSplit, weeklyVolume, weekdays, resolve, options, defaultRx, WARM_MIN, COOL_MIN } = window.SatzPlans;
   const MOT = window.SatzMotions;
   const FIG = window.SatzFigure;
+  const RDB = window.SatzRepDB;
   const KEY = 'satz:v1';
 
   // ---------- text ----------
@@ -78,6 +79,17 @@
     progression: ['How to progress', 'So steigerst du dich'],
     prog1: ['Add reps first. Top of the rep range on every set → add weight (≈ +2.5 kg upper body, +5 kg legs) and start again at the bottom. The 🎯 line does this for you.', 'Erst Wdh. steigern. Obere Wdh.-Zahl in allen Sätzen → mehr Gewicht (≈ +2,5 kg Oberkörper, +5 kg Beine) und wieder unten anfangen. Die 🎯-Zeile rechnet das für dich.'],
     prog2: ['Every 8th week: deload – half the sets, same weights.', 'Jede 8. Woche: Entlastung – halbe Sätze, gleiche Gewichte.'],
+    planKg: ['Plan kg', 'Plan-kg'], planned: ['Planned', 'Geplant'], planKgHelp: ['Optional: your planned weight. Used as the target until you have logged this exercise.', 'Optional: dein geplantes Gewicht. Gilt als Ziel, bis du die Übung einmal eingetragen hast.'],
+    share: ['Share', 'Teilen'], sharePlan: ['Share plan', 'Plan teilen'], shareDay: ['Share this day', 'Diesen Tag teilen'], editInPlan: ['Edit', 'Bearbeiten'],
+    copied: ['Copied – paste it into any chat', 'Kopiert – in einen Chat einfügen'], copyHere: ['Copy this text and link:', 'Diesen Text und Link kopieren:'],
+    myPlan: ['My training plan', 'Mein Trainingsplan'], sharedPlan: ['Shared training plan', 'Geteilter Trainingsplan'],
+    sharedLead: ['Someone shared this plan with you. Use it as your week? Your logged workouts stay.', 'Jemand hat diesen Plan mit dir geteilt. Als deine Woche übernehmen? Deine eingetragenen Trainings bleiben.'],
+    usePlan: ['Use this plan', 'Plan übernehmen'], cancel: ['Cancel', 'Abbrechen'], planImported: ['Plan imported – change anything with ✎ Edit day', 'Plan übernommen – mit ✎ Tag bearbeiten alles änderbar'],
+    badLink: ['This share link is broken.', 'Dieser Link ist fehlerhaft.'], shareHelp: ['Sends the whole week (exercises, sets, reps, rest and planned kg) as text plus a link. Opening the link in Satz imports the plan.', 'Schickt die ganze Woche (Übungen, Sätze, Wdh., Pause und geplante kg) als Text plus Link. Wer den Link in Satz öffnet, kann den Plan übernehmen.'],
+    instructions: ['Step by step', 'Schritt für Schritt'], tips: ['Form tips', 'Technik-Tipps'], quick: ['Quick cues', 'Kurz-Hinweise'],
+    primary: ['Main muscles', 'Hauptmuskeln'], secondary: ['Also works', 'Auch beteiligt'],
+    photo: ['Picture', 'Bild'], anim: ['Muscle animation', 'Muskel-Animation'], loadingData: ['Loading exercise pictures…', 'Lade Übungsbilder…'],
+    credit: ['Exercise pictures & instructions by', 'Übungsbilder & Anleitungen von'], moreEx: ['RepDB exercises', 'RepDB-Übungen'],
     kg: ['kg', 'kg'], reps: ['reps', 'Wdh.'], minutes: ['min', 'Min'], plus15: ['+15 s', '+15 s'],
     finishHint: ['Tick a set when it’s done – the rest timer starts. Stop each set 1–2 reps before failure.', 'Hake einen Satz ab, wenn er fertig ist – der Pausentimer startet. Jeden Satz 1–2 Wdh. vor dem Versagen beenden.']
   };
@@ -132,7 +144,17 @@
     for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(c));
     return e;
   }
+  // RepDB picture: start and peak pose crossfaded (single pose for holds)
+  function photo(ex, big) {
+    const rec = RDB.recFor(ex);
+    const src = RDB.images(rec);
+    const box = h('span', { class: 'ph' + (big ? ' big' : '') + (src.length > 1 ? ' two' : '') });
+    if (!src.length) { box.classList.add('empty'); box.append(h('span', null, ex.cat === 'cardio' ? '🏃' : '🏋️')); return box; }
+    src.slice(0, 2).forEach((u, i) => box.append(h('img', { src: u, alt: i ? '' : nameOf(ex), loading: 'lazy', decoding: 'async', draggable: 'false' })));
+    return box;
+  }
   function figure(ex) {
+    if (!ex.m || !MOT[ex.m]) return photo(ex);
     const f = FIG.createFigure(ex, MOT[ex.m]);
     FIG.mount(f);
     return f.svg;
@@ -268,14 +290,15 @@
   function prof() { return Object.assign({ tmin: 45, tmax: 60, split: 'auto' }, state.profile); }
   function edits() { const k = planKey(); return state.edits[k] || (state.edits[k] = {}); }
   function week() { return resolve(prof(), state.edits[planKey()] || {}, state.routines, { parity: parity(), deload: deloadNow() }); }
-  const coreOf = day => day.items.filter(it => !it.fixed).map(it => ({ id: it.id, sets: it.sets, reps: it.reps, rest: it.rest, main: !!it.main, finisher: !!it.finisher }));
+  const coreOf = day => day.items.filter(it => !it.fixed).map(it => Object.assign({ id: it.id, sets: it.sets, reps: it.reps, rest: it.rest, main: !!it.main, finisher: !!it.finisher }, it.kg ? { kg: it.kg } : {}));
   function setCore(dayIdx, core) { edits()[dayIdx] = core; save(); render(); }
   function dayKind(day) {
     let lo = 0, up = 0;
     for (const it of day.items) { const g = SM[it.ex.sm].g; if (['glutes', 'quads', 'hams', 'adductors', 'calves'].includes(g)) lo++; else if (g !== 'core' && g !== 'cardio') up++; }
     return lo >= up ? 'lower' : 'upper';
   }
-  const rxText = it => (it.ex.cardio ? `${it.reps} ${t('minutes')}` : `${it.sets} × ${it.reps}${it.ex.side ? ' ' + t('perSide') : ''}`);
+  const rxText = it => (it.ex.cardio ? `${it.reps} ${t('minutes')}` : `${it.sets} × ${it.reps}${it.ex.side ? ' ' + t('perSide') : ''}${it.kg ? ' @ ' + fmtKg(it.kg) + ' kg' : ''}`);
+  const fmtKg = x => String(x).replace('.', lang() === 'de' ? ',' : '.');
 
   function renderTraining() {
     const w = week();
@@ -310,7 +333,7 @@
 
     if (deloadNow()) root.append(h('div', { class: 'banner' }, h('b', null, '🌙 ' + t('deload')), h('span', null, t('deloadOn')), h('button', { type: 'button', class: 'btn-s', id: 'deload-off', onclick: () => setDeload(false) }, t('deloadOff'))));
     else if (cycleWeek() === 8 && (state.deload || {})[thisMonday()] == null) root.append(h('div', { class: 'banner' }, h('b', null, '🌙 ' + t('deloadSuggest')), h('span', null, t('deloadOn')), h('button', { type: 'button', class: 'btn-s on', id: 'deload-on', onclick: () => setDeload(true) }, t('deloadBtn'))));
-    if (editing) root.append(h('p', { class: 'hint' }, t('editHint')));
+    if (editing) root.append(h('p', { class: 'hint' }, t('editHint'), ' ', t('planKgHelp')));
     const kind = dayKind(day);
     if (!editing) root.append(listBlock(t('warmup'), `~${WARM_MIN} ${t('min')}`, WARM[kind], 'warm'));
 
@@ -393,7 +416,7 @@
     const last = lastFor(ex.id, key);
     const el = h('article', { class: 'card' + (it.fixed ? ' fixed' : ''), id: 'card-' + idx });
     const lastTxt = last ? `${t('last')}: ${last.map(s => (s.kg ? s.kg + ' kg × ' : '') + (s.reps || '–')).join(' · ')}` : (ex.cardio ? '' : t('noLast'));
-    const sug = suggest(it, last);
+    const sug = suggest(it, last) || (it.kg && !ex.cardio && !(last && last.length) ? { kg: it.kg, reps: (range(it.reps) || [''])[0], why: t('planned'), plan: true } : null);
     const firstMain = day.items.findIndex(x => x.main && !x.fixed) === idx;
     const wu = it.main && (firstMain || ((range(it.reps) || [9])[0] <= 6)) ? (sug ? warmup(ex, sug.kg) : (firstMain ? t('warmupFirst') : null)) : null;
 
@@ -405,7 +428,7 @@
         h('h4', null, nameOf(ex)),
         h('div', { class: 'sm' }, L(SM[ex.sm])),
         h('div', { class: 'rx' }, h('span', null, h('b', null, rxText(it))), it.rest ? h('span', { class: 'muted' }, `${it.rest} s ${t('pause')}`) : null),
-        sug ? h('div', { class: 'sug' + (sug.up ? ' up' : '') }, h('b', null, `🎯 ${t('target')}: ${sug.kg} kg × ${sug.reps}`), h('span', null, sug.why)) : null,
+        sug ? h('div', { class: 'sug' + (sug.up ? ' up' : '') }, h('b', null, `${sug.plan ? '📋' : '🎯'} ${t('target')}: ${fmtKg(sug.kg)} kg${sug.reps ? ' × ' + sug.reps : ''}`), h('span', null, sug.why)) : null,
         wu ? h('div', { class: 'last' }, `🔥 ${t('warmupSets')}: ${wu}`) : null,
         lastTxt ? h('div', { class: 'last' }, lastTxt) : null,
         h('div', { class: 'card-actions' },
@@ -493,6 +516,10 @@
       const restSel = h('select', { class: 'tin', id: `erest-${idx}`, 'aria-label': t('pause') }, [30, 45, 60, 75, 90, 120, 150, 180].map(v => h('option', { value: v, selected: +it.rest === v }, v + ' s')));
       restSel.addEventListener('change', () => mut(c => { c[coreIdx].rest = +restSel.value; }));
       ctr.append(h('label', { class: 'ef' }, h('span', null, t('pause')), restSel));
+      const lastW = (lastFor(ex.id) || []).reduce((m, s) => Math.max(m, +s.kg || 0), 0);
+      const kgIn = h('input', { class: 'tin', id: `ekg-${idx}`, inputmode: 'decimal', autocomplete: 'off', value: it.kg ? fmtKg(it.kg) : '', placeholder: lastW ? fmtKg(lastW) : '–', 'aria-label': t('planKg') });
+      kgIn.addEventListener('change', () => mut(c => { const v = num(kgIn.value); if (v) c[coreIdx].kg = v; else delete c[coreIdx].kg; }));
+      ctr.append(h('label', { class: 'ef' }, h('span', null, t('planKg')), kgIn));
     }
     el.append(ctr);
     return el;
@@ -526,11 +553,33 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 
   function openDetail(ex) {
-    const body = h('div', null,
-      h('div', { class: 'bigfig' }, figure(ex)),
-      h('div', { class: 'meta' }, h('span', { class: 'tag' }, `${t('targets')}: ${L(SM[ex.sm])}`), h('span', { class: 'tag' }, L(EQUIP[ex.cat]))),
-      h('ol', { class: 'cues' }, ex.cues.map(c => h('li', null, lang() === 'de' ? c[1] : c[0]))));
+    const rec = RDB.recFor(ex);
+    const lg = lang();
+    const hasAnim = ex.m && MOT[ex.m];
+    const hasPic = RDB.images(rec).length > 0;
+    let mode = state.ui.detailMode === 'anim' && hasAnim ? 'anim' : (hasPic ? 'pic' : 'anim');
+    const stage = h('div', { class: 'bigfig' });
+    const drawStage = () => { stage.innerHTML = ''; stage.append(mode === 'pic' || !hasAnim ? photo(ex, true) : figure(ex)); FIG.sweep(); };
+    const toggle = hasAnim && hasPic ? segment('detail-mode', [['pic', t('photo')], ['anim', t('anim')]], mode, v => { mode = v; state.ui.detailMode = v; save(); toggle.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.id === 'detail-mode-' + v))); drawStage(); }) : null;
+    drawStage();
+    const tags = [h('span', { class: 'tag' }, `${t('targets')}: ${L(SM[ex.sm])}`), h('span', { class: 'tag' }, L(EQUIP[ex.cat]))];
+    const body = h('div', null, stage, toggle ? h('div', { class: 'dtoggle' }, toggle) : null, h('div', { class: 'meta' }, tags));
+    if (rec) {
+      const desc = RDB.loc(rec, 'description', lg);
+      if (desc) body.append(h('p', { class: 'desc' }, desc));
+      const mus = (list) => (list || []).map(m => RDB.muscleName(m, lg)).join(', ');
+      body.append(h('div', { class: 'facts' }, fact(t('primary'), mus(rec.primary_muscles) || '–', true), rec.secondary_muscles && rec.secondary_muscles.length ? fact(t('secondary'), mus(rec.secondary_muscles), true) : null));
+      const ins = RDB.loc(rec, 'instructions', lg) || [];
+      if (ins.length) body.append(h('h4', { class: 'dh' }, t('instructions')), h('ol', { class: 'cues' }, ins.map(c => h('li', null, c))));
+      const tips = RDB.loc(rec, 'tips', lg) || [];
+      if (tips.length) body.append(h('h4', { class: 'dh' }, t('tips')), h('ul', { class: 'cues tips' }, tips.map(c => h('li', null, c))));
+    } else if (!RDB.ready() && RDB.MAP[ex.id]) body.append(h('p', { class: 'muted', style: 'font-size:13px' }, t('loadingData')));
+    if (ex.cues.length) body.append(h('h4', { class: 'dh' }, t('quick')), h('ol', { class: 'cues' }, ex.cues.map(c => h('li', null, lg === 'de' ? c[1] : c[0]))));
+    if (rec) body.append(credit());
     openSheet(nameOf(ex), body, 'detail');
+  }
+  function credit() {
+    return h('p', { class: 'credit' }, t('credit') + ' ', h('a', { href: 'https://repdb.co', target: '_blank', rel: 'noopener nofollow' }, 'RepDB (repdb.co)'));
   }
 
   // Exercise picker: whole library with muscle, equipment and search filters.
@@ -583,7 +632,8 @@
         for (const o of bySm[sm]) {
           const blocked = !!o.blockedBy;
           const used = usedOn[o.ex.id] || [];
-          const why = blocked ? `${t('blockedBy')} ${nameOf(o.blockedBy)}` : (used.length ? `${L(EQUIP[o.ex.cat])} · ${t('usedOn')} ${used.map(d => WD[lang()][w[d].wd]).join(', ')}` : L(EQUIP[o.ex.cat]));
+          const eqTxt = L(EQUIP[o.ex.cat]) + (o.ex.extra ? ' · RepDB' : '');
+          const why = blocked ? `${t('blockedBy')} ${nameOf(o.blockedBy)}` : (used.length ? `${eqTxt} · ${t('usedOn')} ${used.map(d => WD[lang()][w[d].wd]).join(', ')}` : eqTxt);
           rows.append(h('button', { type: 'button', class: 'row' + (blocked ? ' blocked' : ''), disabled: blocked, id: 'opt-' + o.ex.id, onclick: () => choose(o.ex) },
             h('span', { class: 'mini' }, figure(o.ex)),
             h('span', null, h('b', null, nameOf(o.ex)), h('small', { class: blocked ? 'why' : '' }, why)),
@@ -604,7 +654,8 @@
     const p = prof();
     const g = GOALS[p.goal];
     const root = h('div', { class: 'wrap' });
-    root.append(h('div', { class: 'top' }, h('h2', { style: 'font-size:28px;font-weight:800' }, t('plan'))));
+    root.append(h('div', { class: 'top' }, h('h2', { style: 'font-size:28px;font-weight:800' }, t('plan')),
+      h('button', { type: 'button', class: 'pill', id: 'share-plan-top', onclick: () => sharePlan(null) }, '↗ ' + t('share'))));
     root.append(h('p', { class: 'muted', style: 'margin:0 0 12px' }, L({ en: g.den, de: g.dde })));
     const eqs = [...new Set(w.flatMap(d => d.items.map(it => it.ex.cat)))].map(c => L(EQUIP[c]));
     const mins = w.map(d => d.minutes);
@@ -615,16 +666,22 @@
       fact(t('equipment'), eqs.join(', '), true)));
     root.append(h('div', { class: 'sched' }, WD[lang()].map((n, i) => { const d = w.find(x => x.wd === i); return h('div', { class: 'sd' + (d ? ' on' : '') }, h('b', null, n), h('span', null, d ? `${t('day')} ${d.i + 1}` : t('restDay'))); })));
     for (const d of w) {
-      const tb = h('table', { class: 'ptab' }, h('thead', null, h('tr', null, h('th', null, t('exercise')), h('th', null, t('sets')), h('th', null, t('reps')))));
+      const tb = h('table', { class: 'ptab' }, h('thead', null, h('tr', null, h('th', null, t('exercise')), h('th', null, t('sets')), h('th', null, t('reps')), h('th', null, t('kg')))));
       const body = h('tbody');
       for (const it of d.items) body.append(h('tr', { class: it.fixed ? 'fixed' : '' },
-        h('td', null, it.fixed ? '📌 ' : '', nameOf(it.ex)), h('td', { class: 'mono' }, it.ex.cardio ? '–' : String(it.sets)), h('td', { class: 'mono' }, it.ex.cardio ? `${it.reps} ${t('minutes')}` : it.reps)));
+        h('td', null, it.fixed ? '📌 ' : '', h('button', { type: 'button', class: 'tlink', onclick: () => openDetail(it.ex) }, nameOf(it.ex))), h('td', { class: 'mono' }, it.ex.cardio ? '–' : String(it.sets)),
+        h('td', { class: 'mono' }, it.ex.cardio ? `${it.reps} ${t('minutes')}` : it.reps), h('td', { class: 'mono' }, it.kg ? fmtKg(it.kg) : '–')));
       tb.append(body);
       root.append(h('section', { class: 'panel pday', id: 'plan-day-' + d.i },
         h('div', { class: 'pday-h' }, h('div', null, h('p', { class: 'eyebrow' }, `${t('day')} ${d.i + 1} · ${WD[lang()][d.wd]} · ~${d.minutes} ${t('min')}`), h('h3', null, L(d), d.edited ? ' ✎' : '')),
-          h('button', { type: 'button', class: 'btn-s', onclick: () => { state.ui.tab = 'train'; state.ui.day = d.i; save(); render(); window.scrollTo(0, 0); } }, t('openDay') + ' →')),
+          h('div', { class: 'pday-a' },
+            h('button', { type: 'button', class: 'btn-s', id: 'plan-share-' + d.i, 'aria-label': t('shareDay'), onclick: () => sharePlan(d.i) }, '↗'),
+            h('button', { type: 'button', class: 'btn-s', id: 'plan-edit-' + d.i, onclick: () => { state.ui.tab = 'train'; state.ui.day = d.i; state.ui.editing = true; save(); render(); window.scrollTo(0, 0); } }, '✎ ' + t('editInPlan')),
+            h('button', { type: 'button', class: 'btn-s', onclick: () => { state.ui.tab = 'train'; state.ui.day = d.i; state.ui.editing = false; save(); render(); window.scrollTo(0, 0); } }, t('openDay') + ' →'))),
         h('div', { class: 'tscroll' }, tb)));
     }
+    root.append(h('section', { class: 'panel share-panel' }, h('h3', null, '↗ ' + t('sharePlan')), h('p', { class: 'muted', style: 'font-size:13px;margin:4px 0 10px' }, t('shareHelp')),
+      h('button', { type: 'button', class: 'btn accent', id: 'share-plan', onclick: () => sharePlan(null) }, t('sharePlan'))));
     root.append(h('section', { class: 'panel' }, h('h3', null, t('volTitle')), volBars(weeklyVolume(w)), h('p', { class: 'muted', style: 'font-size:12px;margin:8px 0 0' }, t('volHelp'))));
     root.append(h('div', { class: 'btn-row', style: 'margin-top:12px' }, h('button', { type: 'button', class: 'btn ghost', id: 'plan-deload', onclick: () => setDeload(!deloadNow()) }, deloadNow() ? '☀️ ' + t('deloadOff') : '🌙 ' + t('deloadBtn'))));
     const prot = p.bw ? ` → ${Math.round(p.bw * 1.6)}–${Math.round(p.bw * 2.2)} g ${t('perDay')}` : '';
@@ -739,7 +796,7 @@
         const g = h('div', { class: 'lib-group' }, h('h3', null, L(SM[sm]), h('span', null, String(bySm[sm].length))));
         const rows = h('div', { class: 'rows' });
         for (const ex of bySm[sm]) rows.append(h('button', { type: 'button', class: 'row', onclick: () => openDetail(ex) },
-          h('span', { class: 'mini' }, figure(ex)), h('span', null, h('b', null, nameOf(ex)), h('small', null, L(EQUIP[ex.cat]))), h('span', { class: 'badge' }, ex.lvl === 2 ? t('int') : t('beg'))));
+          h('span', { class: 'mini' }, figure(ex)), h('span', null, h('b', null, nameOf(ex)), h('small', null, L(EQUIP[ex.cat]) + (ex.extra ? ' · RepDB' : ''))), h('span', { class: 'badge' }, ex.lvl === 2 ? t('int') : t('beg'))));
         g.append(rows); list.append(g);
       }
       FIG.sweep();
@@ -747,6 +804,7 @@
     q.addEventListener('input', () => { ui.libQ = q.value; draw(); });
     root.append(q, gChips, eChips, list);
     draw();
+    root.append(RDB.ready() ? credit() : h('p', { class: 'credit' }, t('loadingData')));
     return root;
   }
 
@@ -890,7 +948,8 @@
     });
     root.append(del);
     root.append(h('p', { class: 'muted', style: 'font-size:13px;margin:22px 0 8px' }, t('install')));
-    root.append(h('p', { class: 'muted', style: 'font-size:12px;margin:0 0 20px' }, 'Satz · v3'));
+    root.append(credit());
+    root.append(h('p', { class: 'muted', style: 'font-size:12px;margin:0 0 20px' }, 'Satz · v4'));
     return root;
   }
   function exportData() {
@@ -964,7 +1023,82 @@
   // unlock audio on first touch (iOS)
   document.addEventListener('touchend', function once() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) { } document.removeEventListener('touchend', once); }, { passive: true });
 
+  // ---------- share a plan (text + link with the plan in the URL hash) ----------
+  const b64e = str => btoa(unescape(encodeURIComponent(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const b64d = str => decodeURIComponent(escape(atob(str.replace(/-/g, '+').replace(/_/g, '/'))));
+  function planPayload() {
+    const p = prof();
+    return { v: 1, p: { goal: p.goal, level: p.level, days: +p.days, split: p.split, wdays: weekdays(p), tmin: p.tmin, tmax: p.tmax },
+      d: week().map(d => d.items.filter(it => !it.fixed).map(it => [it.id, +it.sets || 1, String(it.reps), +it.rest || 0, +it.kg || 0, (it.main ? 1 : 0) | (it.finisher ? 2 : 0)])) };
+  }
+  function planText(onlyDay) {
+    const p = prof(), w = week();
+    const lines = [`Satz – ${t('myPlan')} (${L(GOALS[p.goal])}, ${p.days}× / ${t('weekWord')})`];
+    for (const d of w) {
+      if (onlyDay != null && d.i !== onlyDay) continue;
+      lines.push('', `${t('day')} ${d.i + 1} · ${WD[lang()][d.wd]} – ${L(d)} (~${d.minutes} ${t('min')})`);
+      for (const it of d.items) lines.push(`• ${nameOf(it.ex)} – ${rxText(it)}${it.rest && !it.ex.cardio ? ` · ${it.rest} s ${t('pause')}` : ''}`);
+    }
+    return lines.join('\n');
+  }
+  async function sharePlan(onlyDay) {
+    const url = location.origin + location.pathname + '#plan=' + b64e(JSON.stringify(planPayload()));
+    const text = planText(onlyDay);
+    if (navigator.share) {
+      try { await navigator.share({ title: 'Satz – ' + t('myPlan'), text, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    try { await navigator.clipboard.writeText(text + '\n\n' + url); toast(t('copied')); return; } catch (e) { }
+    const ta = h('textarea', { class: 'search sharebox', readonly: true, rows: 10 });
+    ta.value = text + '\n\n' + url;
+    openSheet(t('sharePlan'), h('div', null, h('p', { class: 'muted' }, t('copyHere')), ta), 'share');
+    ta.select();
+  }
+  function checkSharedPlan() {
+    const m = location.hash.match(/^#plan=([A-Za-z0-9_-]+)$/);
+    if (!m) return;
+    const clear = () => { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; } };
+    let pl;
+    try { pl = JSON.parse(b64d(m[1])); if (!pl || pl.v !== 1 || !pl.p || !Array.isArray(pl.d) || !GOALS[pl.p.goal] || pl.d.length !== +pl.p.days) throw 0; }
+    catch (e) { clear(); toast(t('badLink')); return; }
+    const nm = id => (BY_ID[id] ? nameOf(BY_ID[id]) : id.replace(/^r:/, '').replace(/[-_]/g, ' '));
+    const wds = Array.isArray(pl.p.wdays) && pl.p.wdays.length === pl.d.length ? pl.p.wdays : weekdays({ days: pl.d.length });
+    const body = h('div', null, h('p', { class: 'muted', style: 'margin:0 0 10px' }, t('sharedLead')),
+      h('div', { class: 'facts' }, fact(t('goal'), L(GOALS[pl.p.goal])), fact(t('days'), `${pl.p.days}× / ${t('weekWord')}`)),
+      pl.d.map((items, i) => h('section', { class: 'panel pday' }, h('p', { class: 'eyebrow' }, `${t('day')} ${i + 1} · ${WD[lang()][wds[i]]}`),
+        h('ul', { class: 'simple' }, items.map(r => h('li', null, h('span', null, nm(r[0])), h('span', { class: 'amt' }, `${r[1]} × ${r[2]}${r[4] ? ' @ ' + fmtKg(r[4]) + ' kg' : ''}`)))))),
+      h('div', { class: 'btn-row', style: 'margin-top:12px' },
+        h('button', { type: 'button', class: 'btn ghost', id: 'shared-cancel', onclick: () => { clear(); closeSheet(); } }, t('cancel')),
+        h('button', { type: 'button', class: 'btn accent', id: 'shared-use', onclick: () => {
+          const base = Object.assign({ sex: 'f', lang: lang(), bw: null }, state.profile || {});
+          state.profile = Object.assign(base, { goal: pl.p.goal, level: pl.p.level === 'int' ? 'int' : 'beg', days: pl.d.length, split: SPLITS[pl.p.split] ? pl.p.split : 'auto',
+            wdays: wds.slice(), tmin: +pl.p.tmin || 45, tmax: +pl.p.tmax || 60 });
+          state.programStart = thisMonday();
+          const ed = {};
+          pl.d.forEach((items, i) => { ed[i] = items.filter(r => r && typeof r[0] === 'string').map(r => Object.assign({ id: r[0], sets: Math.max(1, Math.min(10, +r[1] || 3)), reps: String(r[2] || '10'), rest: +r[3] || 60, main: !!(r[5] & 1), finisher: !!(r[5] & 2) }, +r[4] > 0 ? { kg: +r[4] } : {})); });
+          state.edits[planKey()] = ed;
+          state.ui.tab = 'train'; state.ui.day = 0; state.ui.editing = false;
+          save(); clear(); closeSheet(); render(); window.scrollTo(0, 0); toast(t('planImported'));
+        } }, t('usePlan'))));
+    openSheet(t('sharedPlan'), body, 'shared');
+  }
+
+  // ---------- RepDB: extra exercises, pictures, instructions ----------
+  function mergeRepDB() {
+    for (const ex of RDB.extras()) if (!BY_ID[ex.id]) { BY_ID[ex.id] = ex; LIST.push(ex); }
+  }
+  function boot() {
+    RDB.load().then(() => {
+      mergeRepDB();
+      const a = document.activeElement;
+      const typing = a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT');
+      if (!sheetEls && !typing) render();
+    }).catch(() => { });
+  }
+
   render();
+  checkSharedPlan();
+  window.addEventListener('hashchange', checkSharedPlan);
+  boot();
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { }));
