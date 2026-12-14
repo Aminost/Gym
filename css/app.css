@@ -264,7 +264,7 @@ select.sel { width: 100%; height: 42px; border: 1px solid var(--line); border-ra
 .sd { text-align: center; padding: 6px 2px; border-radius: 10px; border: 1px dashed var(--line); font-size: 11px; color: var(--muted); }
 .sd b { display: block; font-family: var(--mono); font-size: 11px; }
 .sd.on { background: var(--accent-soft); border-style: solid; border-color: transparent; color: var(--fg); }
-.pday-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+.pday-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
 .pday-h h3 { margin: 0; }
 .pday-h .eyebrow { margin-bottom: 4px; }
 .tscroll { overflow-x: auto; }

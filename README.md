@@ -18,6 +18,7 @@ A small offline training app (PWA) for the gym: a weekly plan for 3–6 days, an
 - **Exercise pictures & instructions:** tap an exercise → start/peak picture (crossfaded), description, main/secondary muscles, step-by-step instructions and form tips in DE/EN (from RepDB), plus the mannequin animation as a toggle.
 - **Plan your weights:** *Edit day* now has a *Plan kg* field per exercise. The planned weight shows in the Plan tab and is the 📋 target until you've logged the exercise; after that, 🎯 smart progression takes over.
 - **Share a plan:** Plan tab → *Share plan* (or ↗ per day) sends the week as readable text plus a link. Opening the link in Satz shows a preview and *Use this plan* imports it (exercises, sets, reps, rest, planned kg). Logged workouts are kept.
+- **Share a workout:** after ticking sets, *Share today's workout* sends what you lifted (e.g. `Bench press: 60×8, 62,5×6`) plus total sets and kg moved.
 - **Log:** weight and reps per set, last-time values, rest timer. Progress tab shows workouts per week and the heaviest set per exercise over time.
 - **Backup:** Settings → Export / Import (JSON file).
 

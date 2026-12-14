@@ -80,7 +80,7 @@
     prog1: ['Add reps first. Top of the rep range on every set → add weight (≈ +2.5 kg upper body, +5 kg legs) and start again at the bottom. The 🎯 line does this for you.', 'Erst Wdh. steigern. Obere Wdh.-Zahl in allen Sätzen → mehr Gewicht (≈ +2,5 kg Oberkörper, +5 kg Beine) und wieder unten anfangen. Die 🎯-Zeile rechnet das für dich.'],
     prog2: ['Every 8th week: deload – half the sets, same weights.', 'Jede 8. Woche: Entlastung – halbe Sätze, gleiche Gewichte.'],
     planKg: ['Plan kg', 'Plan-kg'], planned: ['Planned', 'Geplant'], planKgHelp: ['Optional: your planned weight. Used as the target until you have logged this exercise.', 'Optional: dein geplantes Gewicht. Gilt als Ziel, bis du die Übung einmal eingetragen hast.'],
-    share: ['Share', 'Teilen'], sharePlan: ['Share plan', 'Plan teilen'], shareDay: ['Share this day', 'Diesen Tag teilen'], editInPlan: ['Edit', 'Bearbeiten'],
+    share: ['Share', 'Teilen'], shareWorkout: ['Share today’s workout', 'Heutiges Training teilen'], moved: ['moved', 'bewegt'], sharePlan: ['Share plan', 'Plan teilen'], shareDay: ['Share this day', 'Diesen Tag teilen'], editInPlan: ['Edit', 'Bearbeiten'],
     copied: ['Copied – paste it into any chat', 'Kopiert – in einen Chat einfügen'], copyHere: ['Copy this text and link:', 'Diesen Text und Link kopieren:'],
     myPlan: ['My training plan', 'Mein Trainingsplan'], sharedPlan: ['Shared training plan', 'Geteilter Trainingsplan'],
     sharedLead: ['Someone shared this plan with you. Use it as your week? Your logged workouts stay.', 'Jemand hat diesen Plan mit dir geteilt. Als deine Woche übernehmen? Deine eingetragenen Trainings bleiben.'],
@@ -346,6 +346,8 @@
 
     if (!editing) {
       root.append(listBlock(t('cooldown'), `~${COOL_MIN} ${t('min')}`, COOL[kind], 'cool'));
+      const todaySess = state.log[sessKey(today(), day.i)];
+      root.append(h('button', { type: 'button', class: 'btn ghost', id: 'share-workout', hidden: !(todaySess && sessionHasWork(todaySess)), style: 'width:100%;margin-top:12px', onclick: () => shareWorkout(day) }, '↗ ' + t('shareWorkout')));
       root.append(h('details', { class: 'block', id: 'prog' }, h('summary', null, h('h3', null, t('progression')), h('span', null, '+')),
         h('ul', { class: 'simple' }, h('li', null, t('prog1')), h('li', null, t('prog2')))));
     }
@@ -440,6 +442,8 @@
     const refresh = () => {
       const arr = (state.log[key] && state.log[key].sets[ex.id]) || [];
       el.classList.toggle('complete', arr.filter(isDoneSet).length >= n);
+      const sw = document.getElementById('share-workout');
+      if (sw && state.log[key]) sw.hidden = !sessionHasWork(state.log[key]);
     };
     for (let s = 0; s < n; s++) {
       const cur = rows[s] || {};
@@ -1053,6 +1057,27 @@
     openSheet(t('sharePlan'), h('div', null, h('p', { class: 'muted' }, t('copyHere')), ta), 'share');
     ta.select();
   }
+  function workoutText(day) {
+    const sess = state.log[sessKey(today(), day.i)] || { sets: {} };
+    const lines = [`Satz – ${L(day)} · ${new Date().toLocaleDateString(lang() === 'de' ? 'de-DE' : 'en-GB')}`, ''];
+    let vol = 0, n = 0;
+    for (const it of day.items) {
+      const done = (sess.sets[it.id] || []).filter(isDoneSet);
+      if (!done.length) continue;
+      n += done.length;
+      done.forEach(x => { vol += (+x.kg || 0) * (+x.reps || 0); });
+      lines.push(`• ${nameOf(it.ex)}: ` + (it.ex.cardio ? `${done[0].reps || it.reps} ${t('minutes')}` : done.map(x => (x.kg ? fmtKg(x.kg) + '×' : '') + (x.reps || '–')).join(', ')));
+    }
+    lines.push('', `${n} ${t('sets')}${vol ? ` · ${Math.round(vol).toLocaleString(lang() === 'de' ? 'de-DE' : 'en-GB')} kg ${t('moved')}` : ''} 💪`);
+    return lines.join('\n');
+  }
+  async function shareWorkout(day) {
+    const text = workoutText(day);
+    if (navigator.share) { try { await navigator.share({ title: 'Satz', text }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(text); toast(t('copied')); return; } catch (e) { }
+    const ta = h('textarea', { class: 'search sharebox', readonly: true, rows: 10 }); ta.value = text;
+    openSheet(t('shareWorkout'), h('div', null, h('p', { class: 'muted' }, t('copyHere')), ta), 'share'); ta.select();
+  }
   function checkSharedPlan() {
     const m = location.hash.match(/^#plan=([A-Za-z0-9_-]+)$/);
     if (!m) return;
@@ -1092,6 +1117,7 @@
       const a = document.activeElement;
       const typing = a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT');
       if (!sheetEls && !typing) render();
+      else if (sheetEls && sheetEls[1].id === 'shared') checkSharedPlan();
     }).catch(() => { });
   }
 
