@@ -1,5 +1,5 @@
 /* Satz service worker: app shell cache-first; fonts and RepDB exercise data/pictures cached at runtime (offline after first view). Bump VERSION on every release. */
-const VERSION = 'satz-v4.1';
+const VERSION = 'satz-v4.2';
 const SHELL = ['./', 'index.html', 'css/app.css', 'js/figure.js', 'js/motions.js', 'js/library.js', 'js/repdb.js', 'js/plans.js', 'js/app.js',
   'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 

@@ -79,7 +79,11 @@
     progression: ['How to progress', 'So steigerst du dich'],
     prog1: ['Add reps first. Top of the rep range on every set → add weight (≈ +2.5 kg upper body, +5 kg legs) and start again at the bottom. The 🎯 line does this for you.', 'Erst Wdh. steigern. Obere Wdh.-Zahl in allen Sätzen → mehr Gewicht (≈ +2,5 kg Oberkörper, +5 kg Beine) und wieder unten anfangen. Die 🎯-Zeile rechnet das für dich.'],
     prog2: ['Every 8th week: deload – half the sets, same weights.', 'Jede 8. Woche: Entlastung – halbe Sätze, gleiche Gewichte.'],
-    planKg: ['Plan kg', 'Plan-kg'], planned: ['Planned', 'Geplant'], planKgHelp: ['Optional: your planned weight. Used as the target until you have logged this exercise.', 'Optional: dein geplantes Gewicht. Gilt als Ziel, bis du die Übung einmal eingetragen hast.'],
+    planKg: ['Plan kg', 'Plan-kg'], perSet: ['Different weight per set', 'Gewicht pro Satz'], setN: ['Set', 'Satz'],
+    pyramid: ['Pyramid', 'Pyramide'], dropSet: ['Drop set', 'Drop-Satz'], sameKg: ['Same for all', 'Alle gleich'],
+    needKg: ['Enter a weight for set 1 (or Plan kg) first', 'Erst ein Gewicht für Satz 1 (oder Plan-kg) eintragen'],
+    perSetHelp: ['Pyramid: +{x} kg each set. Drop set: −10 % each set. Empty fields use Plan kg.', 'Pyramide: +{x} kg pro Satz. Drop-Satz: −10 % pro Satz. Leere Felder nutzen Plan-kg.'],
+    perSetWhy: ['planned per set – placeholders show each set', 'pro Satz geplant – die Felder zeigen jeden Satz'], planned: ['Planned', 'Geplant'], planKgHelp: ['Optional: your planned weight. Used as the target until you have logged this exercise.', 'Optional: dein geplantes Gewicht. Gilt als Ziel, bis du die Übung einmal eingetragen hast.'],
     share: ['Share', 'Teilen'], shareWorkout: ['Share today’s workout', 'Heutiges Training teilen'], moved: ['moved', 'bewegt'], sharePlan: ['Share plan', 'Plan teilen'], shareDay: ['Share this day', 'Diesen Tag teilen'], editInPlan: ['Edit', 'Bearbeiten'],
     copied: ['Copied – paste it into any chat', 'Kopiert – in einen Chat einfügen'], copyHere: ['Copy this text and link:', 'Diesen Text und Link kopieren:'],
     myPlan: ['My training plan', 'Mein Trainingsplan'], sharedPlan: ['Shared training plan', 'Geteilter Trainingsplan'],
@@ -290,14 +294,18 @@
   function prof() { return Object.assign({ tmin: 45, tmax: 60, split: 'auto' }, state.profile); }
   function edits() { const k = planKey(); return state.edits[k] || (state.edits[k] = {}); }
   function week() { return resolve(prof(), state.edits[planKey()] || {}, state.routines, { parity: parity(), deload: deloadNow() }); }
-  const coreOf = day => day.items.filter(it => !it.fixed).map(it => Object.assign({ id: it.id, sets: it.sets, reps: it.reps, rest: it.rest, main: !!it.main, finisher: !!it.finisher }, it.kg ? { kg: it.kg } : {}));
+  const coreOf = day => day.items.filter(it => !it.fixed).map(it => Object.assign({ id: it.id, sets: it.sets, reps: it.reps, rest: it.rest, main: !!it.main, finisher: !!it.finisher }, it.kg ? { kg: it.kg } : {}, it.kgs ? { kgs: it.kgs.slice() } : {}));
+  // planned weight per set: per-set value if set, else the exercise's plan kg
+  const planAt = (it, s) => (it.kgs && +it.kgs[s] > 0 ? +it.kgs[s] : (+it.kg || 0));
+  const perSetPlan = it => { if (!it.kgs) return null; const n = +it.sets || 1; const a = []; for (let i = 0; i < n; i++) a.push(planAt(it, i)); return a.some(x => x) && a.some(x => x !== a[0]) ? a : null; };
+  const kgText = it => { const a = perSetPlan(it); if (a) return a.map(x => (x ? fmtKg(x) : '–')).join('/'); const k = planAt(it, 0); return k ? fmtKg(k) : ''; };
   function setCore(dayIdx, core) { edits()[dayIdx] = core; save(); render(); }
   function dayKind(day) {
     let lo = 0, up = 0;
     for (const it of day.items) { const g = SM[it.ex.sm].g; if (['glutes', 'quads', 'hams', 'adductors', 'calves'].includes(g)) lo++; else if (g !== 'core' && g !== 'cardio') up++; }
     return lo >= up ? 'lower' : 'upper';
   }
-  const rxText = it => (it.ex.cardio ? `${it.reps} ${t('minutes')}` : `${it.sets} × ${it.reps}${it.ex.side ? ' ' + t('perSide') : ''}${it.kg ? ' @ ' + fmtKg(it.kg) + ' kg' : ''}`);
+  const rxText = it => (it.ex.cardio ? `${it.reps} ${t('minutes')}` : `${it.sets} × ${it.reps}${it.ex.side ? ' ' + t('perSide') : ''}${kgText(it) ? ' @ ' + kgText(it) + ' kg' : ''}`);
   const fmtKg = x => String(x).replace('.', lang() === 'de' ? ',' : '.');
 
   function renderTraining() {
@@ -418,7 +426,10 @@
     const last = lastFor(ex.id, key);
     const el = h('article', { class: 'card' + (it.fixed ? ' fixed' : ''), id: 'card-' + idx });
     const lastTxt = last ? `${t('last')}: ${last.map(s => (s.kg ? s.kg + ' kg × ' : '') + (s.reps || '–')).join(' · ')}` : (ex.cardio ? '' : t('noLast'));
-    const sug = suggest(it, last) || (it.kg && !ex.cardio && !(last && last.length) ? { kg: it.kg, reps: (range(it.reps) || [''])[0], why: t('planned'), plan: true } : null);
+    const hasPlan = !ex.cardio && !!kgText(it);
+    const pss = perSetPlan(it);
+    const sug = suggest(it, last) || (hasPlan && !(last && last.length) ? { kg: planAt(it, 0), txt: kgText(it), reps: (range(it.reps) || [''])[0], why: pss ? t('perSetWhy') : t('planned'), plan: true } : null);
+    const planLine = hasPlan && sug && !sug.plan ? h('div', { class: 'last' }, `📋 ${t('planned')}: ${kgText(it)} kg`) : null;
     const firstMain = day.items.findIndex(x => x.main && !x.fixed) === idx;
     const wu = it.main && (firstMain || ((range(it.reps) || [9])[0] <= 6)) ? (sug ? warmup(ex, sug.kg) : (firstMain ? t('warmupFirst') : null)) : null;
 
@@ -430,7 +441,8 @@
         h('h4', null, nameOf(ex)),
         h('div', { class: 'sm' }, L(SM[ex.sm])),
         h('div', { class: 'rx' }, h('span', null, h('b', null, rxText(it))), it.rest ? h('span', { class: 'muted' }, `${it.rest} s ${t('pause')}`) : null),
-        sug ? h('div', { class: 'sug' + (sug.up ? ' up' : '') }, h('b', null, `${sug.plan ? '📋' : '🎯'} ${t('target')}: ${fmtKg(sug.kg)} kg${sug.reps ? ' × ' + sug.reps : ''}`), h('span', null, sug.why)) : null,
+        sug ? h('div', { class: 'sug' + (sug.up ? ' up' : '') }, h('b', null, `${sug.plan ? '📋' : '🎯'} ${t('target')}: ${sug.txt || fmtKg(sug.kg)} kg${sug.reps ? ' × ' + sug.reps : ''}`), h('span', null, sug.why)) : null,
+        planLine,
         wu ? h('div', { class: 'last' }, `🔥 ${t('warmupSets')}: ${wu}`) : null,
         lastTxt ? h('div', { class: 'last' }, lastTxt) : null,
         h('div', { class: 'card-actions' },
@@ -449,7 +461,7 @@
       const cur = rows[s] || {};
       const ph = last && last[Math.min(s, last.length - 1)] || {};
       const row = h('div', { class: 'setrow' + (cur.done ? ' done' : '') });
-      const kgIn = h('input', { id: `kg-${idx}-${s}`, inputmode: 'decimal', autocomplete: 'off', placeholder: ex.cardio ? '' : (sug ? sug.kg : (ph.kg || '')), value: cur.kg || '', 'aria-label': `${nameOf(ex)} ${t('kg')} ${s + 1}` });
+      const kgIn = h('input', { id: `kg-${idx}-${s}`, inputmode: 'decimal', autocomplete: 'off', placeholder: ex.cardio ? '' : (pss ? fmtKg(planAt(it, s)) : sug ? fmtKg(sug.kg) : (ph.kg || '')), value: cur.kg || '', 'aria-label': `${nameOf(ex)} ${t('kg')} ${s + 1}` });
       const repIn = h('input', { id: `reps-${idx}-${s}`, inputmode: 'numeric', autocomplete: 'off', placeholder: ex.cardio ? (parseInt(it.reps, 10) || '') : (sug ? sug.reps : (ph.reps || '')), value: cur.reps || '', 'aria-label': `${nameOf(ex)} ${t('reps')} ${s + 1}` });
       const write = (patch) => {
         const ss = state.log[key] || (state.log[key] = { sets: {} });
@@ -465,7 +477,7 @@
         const nowDone = tick.getAttribute('aria-pressed') !== 'true';
         const patch = { done: nowDone };
         if (nowDone) {
-          if (!kgIn.value && kgIn.placeholder) kgIn.value = kgIn.placeholder;
+          if (!kgIn.value && kgIn.placeholder) kgIn.value = kgIn.placeholder;  // num() accepts 62,5
           if (!repIn.value && repIn.placeholder) repIn.value = repIn.placeholder;
           patch.kg = num(kgIn.value); patch.reps = num(repIn.value);
         }
@@ -526,7 +538,38 @@
       ctr.append(h('label', { class: 'ef' }, h('span', null, t('planKg')), kgIn));
     }
     el.append(ctr);
+    if (!ex.cardio) el.append(perSetEditor(day, it, idx, coreIdx, mut));
     return el;
+  }
+  // Per-set planned weights: one field per set + pyramid / drop-set / same-weight shortcuts
+  function perSetEditor(day, it, idx, coreIdx, mut) {
+    const ex = it.ex, n = +it.sets || 1, key = day.i + '-' + coreIdx;
+    state.ui.perSet = state.ui.perSet || {};
+    const open = !!(state.ui.perSet[key] || perSetPlan(it));
+    const wrap = h('div', { class: 'perset' });
+    const tog = h('button', { type: 'button', class: 'linkbtn', id: `perset-${idx}`, 'aria-expanded': open, onclick: () => { state.ui.perSet[key] = !open; save(); render(); } },
+      (open ? '▾ ' : '▸ ') + t('perSet'));
+    wrap.append(tog);
+    if (!open) return wrap;
+    const lastW = (lastFor(ex.id) || []).reduce((m, s) => Math.max(m, +s.kg || 0), 0);
+    const step = ex.cat === 'db' || ex.cat === 'kb' ? 1 : 2.5;
+    const inc = increment(ex);
+    const grid = h('div', { class: 'psgrid' });
+    for (let s = 0; s < n; s++) {
+      const v = it.kgs && +it.kgs[s] > 0 ? it.kgs[s] : '';
+      const inp = h('input', { class: 'tin', id: `pskg-${idx}-${s}`, inputmode: 'decimal', autocomplete: 'off', value: v ? fmtKg(v) : '', placeholder: planAt(it, s) ? fmtKg(planAt(it, s)) : '–', 'aria-label': `${t('setN')} ${s + 1} ${t('kg')}` });
+      inp.addEventListener('change', () => mut(c => { const a = (c[coreIdx].kgs || []).slice(); while (a.length < n) a.push(0); a[s] = num(inp.value) || 0; c[coreIdx].kgs = a; }));
+      grid.append(h('label', { class: 'ef' }, h('span', null, `${t('setN')} ${s + 1}`), inp));
+    }
+    wrap.append(grid);
+    const base = () => planAt(it, 0) || lastW;
+    const fill = fn => { const b = base(); if (!b) { toast(t('needKg')); return; } mut(c => { const a = []; for (let s = 0; s < n; s++) a.push(Math.max(step, roundTo(fn(b, s), step))); c[coreIdx].kgs = a; if (!c[coreIdx].kg) c[coreIdx].kg = a[0]; }); };
+    wrap.append(h('div', { class: 'psbtns' },
+      h('button', { type: 'button', class: 'btn-s', id: `pyr-${idx}`, onclick: () => fill((b, s) => b + s * inc) }, '↗ ' + t('pyramid')),
+      h('button', { type: 'button', class: 'btn-s', id: `drop-${idx}`, onclick: () => fill((b, s) => b * Math.pow(0.9, s)) }, '↘ ' + t('dropSet')),
+      h('button', { type: 'button', class: 'btn-s', id: `same-${idx}`, onclick: () => mut(c => { delete c[coreIdx].kgs; }) }, '= ' + t('sameKg'))));
+    wrap.append(h('p', { class: 'muted pshelp' }, t('perSetHelp').replace('{x}', fmtKg(inc))));
+    return wrap;
   }
   function stepper(label, value, min, max, step, onSet, id) {
     return h('div', { class: 'ef' }, h('span', null, label),
@@ -674,7 +717,7 @@
       const body = h('tbody');
       for (const it of d.items) body.append(h('tr', { class: it.fixed ? 'fixed' : '' },
         h('td', null, it.fixed ? '📌 ' : '', h('button', { type: 'button', class: 'tlink', onclick: () => openDetail(it.ex) }, nameOf(it.ex))), h('td', { class: 'mono' }, it.ex.cardio ? '–' : String(it.sets)),
-        h('td', { class: 'mono' }, it.ex.cardio ? `${it.reps} ${t('minutes')}` : it.reps), h('td', { class: 'mono' }, it.kg ? fmtKg(it.kg) : '–')));
+        h('td', { class: 'mono' }, it.ex.cardio ? `${it.reps} ${t('minutes')}` : it.reps), h('td', { class: 'mono' }, it.ex.cardio ? '–' : (kgText(it) || '–'))));
       tb.append(body);
       root.append(h('section', { class: 'panel pday', id: 'plan-day-' + d.i },
         h('div', { class: 'pday-h' }, h('div', null, h('p', { class: 'eyebrow' }, `${t('day')} ${d.i + 1} · ${WD[lang()][d.wd]} · ~${d.minutes} ${t('min')}`), h('h3', null, L(d), d.edited ? ' ✎' : '')),
@@ -1033,7 +1076,7 @@
   function planPayload() {
     const p = prof();
     return { v: 1, p: { goal: p.goal, level: p.level, days: +p.days, split: p.split, wdays: weekdays(p), tmin: p.tmin, tmax: p.tmax },
-      d: week().map(d => d.items.filter(it => !it.fixed).map(it => [it.id, +it.sets || 1, String(it.reps), +it.rest || 0, +it.kg || 0, (it.main ? 1 : 0) | (it.finisher ? 2 : 0)])) };
+      d: week().map(d => d.items.filter(it => !it.fixed).map(it => [it.id, +it.sets || 1, String(it.reps), +it.rest || 0, perSetPlan(it) || planAt(it, 0), (it.main ? 1 : 0) | (it.finisher ? 2 : 0)])) };
   }
   function planText(onlyDay) {
     const p = prof(), w = week();
@@ -1090,7 +1133,7 @@
     const body = h('div', null, h('p', { class: 'muted', style: 'margin:0 0 10px' }, t('sharedLead')),
       h('div', { class: 'facts' }, fact(t('goal'), L(GOALS[pl.p.goal])), fact(t('days'), `${pl.p.days}× / ${t('weekWord')}`)),
       pl.d.map((items, i) => h('section', { class: 'panel pday' }, h('p', { class: 'eyebrow' }, `${t('day')} ${i + 1} · ${WD[lang()][wds[i]]}`),
-        h('ul', { class: 'simple' }, items.map(r => h('li', null, h('span', null, nm(r[0])), h('span', { class: 'amt' }, `${r[1]} × ${r[2]}${r[4] ? ' @ ' + fmtKg(r[4]) + ' kg' : ''}`)))))),
+        h('ul', { class: 'simple' }, items.map(r => h('li', null, h('span', null, nm(r[0])), h('span', { class: 'amt' }, `${r[1]} × ${r[2]}${Array.isArray(r[4]) ? ' @ ' + r[4].map(x => (+x ? fmtKg(+x) : '–')).join('/') + ' kg' : r[4] ? ' @ ' + fmtKg(r[4]) + ' kg' : ''}`)))))),
       h('div', { class: 'btn-row', style: 'margin-top:12px' },
         h('button', { type: 'button', class: 'btn ghost', id: 'shared-cancel', onclick: () => { clear(); closeSheet(); } }, t('cancel')),
         h('button', { type: 'button', class: 'btn accent', id: 'shared-use', onclick: () => {
@@ -1099,7 +1142,7 @@
             wdays: wds.slice(), tmin: +pl.p.tmin || 45, tmax: +pl.p.tmax || 60 });
           state.programStart = thisMonday();
           const ed = {};
-          pl.d.forEach((items, i) => { ed[i] = items.filter(r => r && typeof r[0] === 'string').map(r => Object.assign({ id: r[0], sets: Math.max(1, Math.min(10, +r[1] || 3)), reps: String(r[2] || '10'), rest: +r[3] || 60, main: !!(r[5] & 1), finisher: !!(r[5] & 2) }, +r[4] > 0 ? { kg: +r[4] } : {})); });
+          pl.d.forEach((items, i) => { ed[i] = items.filter(r => r && typeof r[0] === 'string').map(r => Object.assign({ id: r[0], sets: Math.max(1, Math.min(10, +r[1] || 3)), reps: String(r[2] || '10'), rest: +r[3] || 60, main: !!(r[5] & 1), finisher: !!(r[5] & 2) }, Array.isArray(r[4]) ? { kg: +r[4][0] || 0, kgs: r[4].slice(0, 10).map(x => Math.max(0, +x || 0)) } : +r[4] > 0 ? { kg: +r[4] } : {})); });
           state.edits[planKey()] = ed;
           state.ui.tab = 'train'; state.ui.day = 0; state.ui.editing = false;
           save(); clear(); closeSheet(); render(); window.scrollTo(0, 0); toast(t('planImported'));
