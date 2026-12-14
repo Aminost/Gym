@@ -166,7 +166,7 @@
   function pick(slot, profile, goal, usedWeek, sameMain) {
     const g = GOALS[goal];
     if (slot.id && BY_ID[slot.id]) return BY_ID[slot.id];
-    const c = LIST.filter(e => e.sm === slot.sm && !e.cardio).map((e, i) => ({ e, s: score(e, slot, profile, goal) - i * 0.01 }));
+    const c = LIST.filter(e => e.sm === slot.sm && !e.cardio && !e.extra).map((e, i) => ({ e, s: score(e, slot, profile, goal) - i * 0.01 }));
     c.sort((a, b) => b.s - a.s);
     if (!c.length) return null;
     // strength repeats its main lifts on purpose; other goals vary within ~4 points

@@ -14,7 +14,12 @@ A small offline training app (PWA) for the gym: a weekly plan for 3–6 days, an
 - **Smart progression:** 🎯 shows today's target from last time (reps first, then +2.5 kg upper / +5 kg legs), plus warm-up sets for the main lifts.
 - **8-week cycle:** week counter, deload suggestion in week 8 (half the sets), weekly sets per muscle vs. minimum targets, protein target from body weight.
 - **Plan tab:** the whole week as a program sheet (exercise · sets · reps), like a printed workout plan.
-- **Library:** ~150 exercises, each with a mannequin animation that highlights the target muscle, plus equipment filters.
+- **Library:** ~150 core exercises with a mannequin animation that highlights the target muscle, plus ~480 more from RepDB (pictures + instructions), with muscle and equipment filters. RepDB-only exercises can be added to any day but are never auto-picked by the plan generator.
+- **Exercise pictures & instructions:** tap an exercise → start/peak picture (crossfaded), description, main/secondary muscles, step-by-step instructions and form tips in DE/EN (from RepDB), plus the mannequin animation as a toggle.
+- **Plan your weights:** *Edit day* now has a *Plan kg* field per exercise. The planned weight shows in the Plan tab and is the 📋 target until you've logged the exercise; after that, 🎯 smart progression takes over.
+- **Different weight per set:** under each exercise in *Edit day* → *Gewicht pro Satz / Different weight per set*: one kg field per set, plus shortcuts **Pyramid** (+2–5 kg each set, depending on equipment), **Drop set** (−10 % each set) and **Same for all**. Each set's field in the workout is pre-filled with its planned weight; the plan, the Plan tab and shared plans show e.g. `60/54/49/45 kg`. Per-set plans progress as a whole: reach the top of the rep range on every set and 🎯 suggests every set + the increment; **Update my plan / Plan übernehmen** writes it into your plan with one tap (also works for a single Plan kg).
+- **Share a plan:** Plan tab → *Share plan* (or ↗ per day) sends the week as readable text plus a link. Opening the link in Satz shows a preview and *Use this plan* imports it (exercises, sets, reps, rest, planned kg). Logged workouts are kept.
+- **Share a workout:** after ticking sets, *Share today's workout* sends what you lifted (e.g. `Bench press: 60×8, 62,5×6`) plus total sets and kg moved.
 - **Log:** weight and reps per set, last-time values, rest timer. Progress tab shows workouts per week and the heaviest set per exercise over time.
 - **Backup:** Settings → Export / Import (JSON file).
 
@@ -22,9 +27,12 @@ A small offline training app (PWA) for the gym: a weekly plan for 3–6 days, an
 - `js/figure.js` – mannequin renderer and animation loop
 - `js/motions.js` – the two poses (A ↔ B) for every movement
 - `js/library.js` – exercises, sub-muscles, equipment, DE/EN names and cues
+- `js/repdb.js` – RepDB loader, our-id → RepDB-id mapping, extra exercises
 - `js/plans.js` – splits, goals, sets/reps, exercise-choice and blocking rules
 - `js/app.js` – UI, logging, dashboard, settings
-- `sw.js` – offline cache. **Bump `VERSION` on every change** so phones pick up updates.
+- `sw.js` – offline cache (also caches RepDB data/pictures after first view). **Bump `VERSION` on every change** so phones pick up updates.
 
 ## Credits
+**Exercise data by [RepDB](https://repdb.co)** – pictures, instructions, tips and muscle data from the free tier of [RepDB/exercise-dataset](https://github.com/RepDB/exercise-dataset), used under its free-tier license (attribution required). The dataset is **not** copied into this repository (license term 3: no redistribution as a dataset); the app loads it at runtime from exercise-dataset.com and the service worker caches it on the phone.
+
 Exercise coverage and muscle targets were cross-checked against [hasaneyldrm/exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset) (MIT-licensed data). Its GIFs/images (© Gym visual) are **not** used; all animations here are drawn in code.
