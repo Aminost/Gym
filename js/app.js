@@ -37,7 +37,7 @@
     timeWindow: ['Workout length', 'Trainingsdauer'], minLbl: ['Minimum', 'Minimum'], maxLbl: ['Maximum', 'Maximum'],
     timeHelp: ['Including warm-up, cool-down and your fixed routines. The plan adds or removes exercises and sets to fit.', 'Inklusive Aufwärmen, Abwärmen und festen Routinen. Der Plan passt Übungen und Sätze daran an.'],
     editDay: ['Edit day', 'Tag bearbeiten'], editDone: ['Done', 'Fertig'], editedTag: ['edited', 'angepasst'], resetDone: ['Back to the suggested day', 'Vorschlag wiederhergestellt'],
-    editHint: ['Reorder with ↑ ↓, swap with ⇄, remove with ✕ and change sets, reps and rest. Time updates live.', 'Mit ↑ ↓ sortieren, mit ⇄ tauschen, mit ✕ entfernen, Sätze, Wdh. und Pause ändern. Die Zeit passt sich an.'],
+    editHint: ['Tap an exercise to change sets, reps, rest and kg per set. ↑ ↓ reorder, ⇄ swap, ✕ remove. Time updates live.', 'Tippe auf eine Übung, um Sätze, Wdh., Pause und kg pro Satz zu ändern. ↑ ↓ sortieren, ⇄ tauschen, ✕ entfernen. Die Zeit passt sich an.'],
     addExercise: ['Add exercise', 'Übung hinzufügen'], remove: ['Remove', 'Entfernen'], moveUp: ['Move up', 'Nach oben'], moveDown: ['Move down', 'Nach unten'],
     routine: ['Routine', 'Routine'], finisher: ['Finisher', 'Finisher'], routines: ['Fixed routines', 'Feste Routinen'],
     routinesHelp: ['Added to every workout (or chosen days) and counted in the time. Example: incline walk after training.', 'Werden jedem Training (oder gewählten Tagen) hinzugefügt und in die Zeit eingerechnet. Beispiel: Gehen mit Steigung nach dem Training.'],
@@ -81,7 +81,7 @@
     prog2: ['Every 8th week: deload – half the sets, same weights.', 'Jede 8. Woche: Entlastung – halbe Sätze, gleiche Gewichte.'],
     planKg: ['Plan kg', 'Plan-kg'], perSet: ['Different weight per set', 'Gewicht pro Satz'], setN: ['Set', 'Satz'],
     pyramid: ['Pyramid', 'Pyramide'], dropSet: ['Drop set', 'Drop-Satz'], sameKg: ['Same for all', 'Alle gleich'],
-    needKg: ['Enter a weight for set 1 (or Plan kg) first', 'Erst ein Gewicht für Satz 1 (oder Plan-kg) eintragen'],
+    needKg: ['Enter a weight for set 1 first', 'Erst ein Gewicht für Satz 1 eintragen'], repsLong: ['Reps', 'Wiederholungen'],
     perSetHelp: ['Pyramid: +{x} kg each set. Drop set: −10 % each set. Empty fields use Plan kg.', 'Pyramide: +{x} kg pro Satz. Drop-Satz: −10 % pro Satz. Leere Felder nutzen Plan-kg.'],
     addKgAll: ['+{x} kg on every set – you hit the top of the range', '+{x} kg auf jeden Satz – obere Wdh.-Zahl geschafft'],
     applyPlan: ['Update my plan', 'Plan übernehmen'], planUpdated: ['Plan updated', 'Plan aktualisiert'],
@@ -98,7 +98,34 @@
     loadingData: ['Loading exercise pictures…', 'Lade Übungsbilder…'],
     credit: ['Exercise pictures & instructions by', 'Übungsbilder & Anleitungen von'], moreEx: ['RepDB exercises', 'RepDB-Übungen'],
     kg: ['kg', 'kg'], reps: ['reps', 'Wdh.'], minutes: ['min', 'Min'], plus15: ['+15 s', '+15 s'],
-    finishHint: ['Tick a set when it’s done – the rest timer starts. Stop each set 1–2 reps before failure.', 'Hake einen Satz ab, wenn er fertig ist – der Pausentimer startet. Jeden Satz 1–2 Wdh. vor dem Versagen beenden.']
+    finishHint: ['Tick a set when it’s done – the rest timer starts. Stop each set 1–2 reps before failure.', 'Hake einen Satz ab, wenn er fertig ist – der Pausentimer startet. Jeden Satz 1–2 Wdh. vor dem Versagen beenden.'],
+    // v5 design
+    nav_today: ['Today', 'Heute'], today: ['Today', 'Heute'],
+    helloLower: ['Ready for leg day?', 'Bereit für den Beintag?'], helloUpper: ['Ready for upper body?', 'Bereit für Oberkörper?'],
+    helloDone: ['Strong – workout done!', 'Stark – Training erledigt!'], helloRest: ['Rest day – recover well.', 'Ruhetag – gut erholen.'],
+    startWorkout: ['Start workout', 'Training starten'], continueWorkout: ['Continue workout', 'Weiter trainieren'], viewWorkout: ['View workout', 'Training ansehen'],
+    moreEx: ['+ {n} more exercises · {s} sets', '+ {n} weitere Übungen · {s} Sätze'], setsDone: ['{a} of {b} sets done', '{a} von {b} Sätzen geschafft'],
+    setsWord: ['Sets', 'Sätze'], trainingsWord: ['Workouts', 'Trainings'], movedWord: ['moved', 'bewegt'],
+    newPr: ['New record: {x}', 'Neuer Rekord: {x}'], noPrYet: ['Records show up here', 'Hier erscheinen deine Rekorde'], noPrHelp: ['Log sets – every new heaviest set counts.', 'Trag Sätze ein – jeder neue schwerste Satz zählt.'],
+    exNofM: ['Exercise {a} of {b}', 'Übung {a} von {b}'], seeHow: ['See how it’s done →', 'Ausführung ansehen →'],
+    nextExercise: ['Next exercise', 'Nächste Übung'], finishWorkout: ['Finish workout', 'Training beenden'], closeWorkout: ['Close workout', 'Training schließen'],
+    doneLbl: ['Done', 'Erledigt'], currentSet: ['Current set', 'Aktueller Satz'], lastTimeShort: ['last time', 'letztes Mal'],
+    restThen: ['Rest · then {x}', 'Pause · dann {x}'], setX: ['set {n}', 'Satz {n}'], go: ['Go', 'Los'],
+    summary: ['Workout summary', 'Zusammenfassung'], durationLbl: ['Duration', 'Dauer'], greatJob: ['Great work!', 'Starke Leistung!'], notAll: ['{n} sets still open – you can come back any time today.', 'Noch {n} Sätze offen – du kannst heute jederzeit weitermachen.'],
+    back: ['Back', 'Zurück'], fits: ['fits {a}–{b}', 'passt in {a}–{b}'], notFits: ['outside {a}–{b}', 'außerhalb {a}–{b}'],
+    custom: ['Custom', 'Eigene'], kgPerSet: ['Weight per set (kg)', 'Gewicht pro Satz (kg)'], same: ['Same', 'Gleich'], addEx: ['Exercise', 'Übung'],
+    editPerSetHelp: ['Type each set’s weight, or fill them: Pyramid +{x} kg per set, Drop set −10 % per set, Same = all like set 1.', 'Gewicht je Satz eintragen oder füllen: Pyramide +{x} kg pro Satz, Drop-Satz −10 % pro Satz, Gleich = alle wie Satz 1.'],
+    yourPlan: ['Your plan', 'Dein Plan'], weekN: ['Week {w} of 8', 'Woche {w} von 8'], perWeekShort: ['{n}× a week', '{n}× pro Woche'],
+    setsPerMuscle: ['Sets per muscle', 'Sätze pro Muskel'], lineMin: ['Line = minimum', 'Linie = Minimum'], details: ['Details', 'Details'],
+    last8: ['last 8 weeks', 'letzte 8 Wochen'], heaviest: ['Heaviest set', 'Schwerster Satz'], last8s: ['last {n} sessions', 'letzte {n} Einheiten'],
+    trainingSect: ['Training', 'Training'], appSect: ['App', 'App'], dataSect: ['Your data', 'Deine Daten'], adjust: ['Adjust training', 'Training anpassen'],
+    theme: ['Look', 'Design'], dark: ['Dark', 'Dunkel'], light: ['Light', 'Hell'], system: ['System', 'System'],
+    name: ['Your name (optional)', 'Dein Name (optional)'], nameHelp: ['Only shown in the app.', 'Wird nur in der App angezeigt.'], athlete: ['Athlete', 'Sportler:in'],
+    welcomeTitle: ['Your training.\nSet by set.', 'Dein Training.\nSatz für Satz.'],
+    welcomeLead: ['Build a plan, plan your weights, see your progress – and share your plan with friends.', 'Plan erstellen, Gewichte planen, Fortschritt sehen – und deinen Plan mit Freunden teilen.'],
+    letsGo: ['Let’s go', 'Los geht’s'], restore: ['Restore backup', 'Sicherung wiederherstellen'],
+    welcomeNote: ['No account needed – your data stays on this phone.', 'Kein Konto nötig – deine Daten bleiben auf diesem Handy.'],
+    benchEx: ['Bench press · 8 weeks', 'Bankdrücken · 8 Wochen'], exportedOk: ['Backup saved', 'Sicherung gespeichert']
   };
   const WD = { en: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], de: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'] };
   const WARM = {
@@ -127,6 +154,14 @@
     state.exCache = keep;
   }
   function save() { cacheExtras(); try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { } }
+  function applyTheme() {
+    const th = ['dark', 'light', 'auto'].includes(state.theme) ? state.theme : 'dark';
+    document.documentElement.dataset.theme = th;
+    const light = th === 'light' || (th === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches);
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', light ? '#F4F5F7' : '#0E0F12');
+  }
+  applyTheme();
+  try { matchMedia('(prefers-color-scheme: light)').addEventListener('change', applyTheme); } catch (e) { }
 
   const lang = () => (state.profile && state.profile.lang) || state.tmpLang || ((navigator.language || 'de').slice(0, 2) === 'de' ? 'de' : 'en');
   const t = k => (TX[k] ? TX[k][lang() === 'de' ? 1 : 0] : k);
@@ -195,25 +230,64 @@
   }
 
   // ---------- render root ----------
-  function render() {
+  // mode: 'tabs' (bottom nav), 'full' (own bottom bar: workout, edit day), 'bare' (welcome, setup)
+  function setMode(m) {
+    document.body.classList.toggle('mode-full', m === 'full');
+    document.body.classList.toggle('mode-bare', m === 'bare');
+    renderNav(m === 'tabs');
+    if (m !== 'full') { const b = document.getElementById('bar'); if (b) b.remove(); }
+  }
+  function render(keepScroll) {
+    const y = window.scrollY;
     FIG.sweep();
     app.innerHTML = '';
     document.documentElement.lang = lang();
-    if (!state.profile) { app.append(renderSetup(false)); renderNav(false); return; }
+    if (!state.profile) {
+      if (state.ui.setup) { app.append(renderSetup(false)); setMode('bare'); }
+      else { app.append(renderWelcome()); setMode('bare'); }
+      return;
+    }
     const tab = state.ui.tab;
-    const view = tab === 'plan' ? renderPlan() : tab === 'library' ? renderLibrary() : tab === 'progress' ? renderProgress() : tab === 'settings' ? renderSettings() : renderTraining();
-    app.append(view);
-    renderNav(true);
+    if (tab === 'train' && state.ui.wo) { app.append(renderWorkout()); setMode('full'); }
+    else if (tab === 'train' && state.ui.editing) { app.append(renderEdit()); setMode('full'); }
+    else {
+      const view = tab === 'plan' ? renderPlan() : tab === 'library' ? renderLibrary() : tab === 'progress' ? renderProgress() : tab === 'settings' ? renderSettings() : renderHome();
+      app.append(view);
+      setMode('tabs');
+    }
+    if (keepScroll) window.scrollTo(0, y);
     requestAnimationFrame(FIG.sweep);
   }
-
-  const ICONS = {
-    train: '<path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/>',
-    plan: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/>',
-    library: '<rect x="4" y="4" width="6" height="16" rx="1"/><rect x="14" y="4" width="6" height="16" rx="1"/>',
-    progress: '<path d="M4 19h16M7 16v-5M12 16V7M17 16v-8"/>',
-    settings: '<circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>'
+  // fixed bottom action bar for full-screen modes
+  function bottomBar(...btns) {
+    let bar = document.getElementById('bar');
+    if (bar) bar.remove();
+    bar = h('div', { class: 'bar-fixed', id: 'bar' }, h('div', { class: 'in' + (btns.filter(Boolean).length === 1 ? ' one' : '') }, btns));
+    if (btns.filter(Boolean).length === 1) bar.firstChild.style.gridTemplateColumns = 'minmax(0,1fr)';
+    document.body.append(bar);
+  }
+  const ic = (d, cls) => h('span', { 'aria-hidden': 'true', style: 'display:contents', html: `<svg class="${cls || ''}" viewBox="0 0 24 24">${d}</svg>` });
+  const I = {
+    home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+    plan: '<path d="M4 5h16v15H4zM4 9h16M9 3v4M15 3v4"/>',
+    lib: '<path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/>',
+    prog: '<path d="M4 19h16M7 16v-5M12 16V7M17 16v-8"/>',
+    prof: '<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/>',
+    share: '<path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>',
+    edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+    swap: '<path d="M7 7h12l-3-3M17 17H5l3 3"/>',
+    x: '<path d="M6 6l12 12M18 6 6 18"/>',
+    back: '<path d="m15 6-6 6 6 6"/>',
+    chev: '<path d="m9 6 6 6-6 6"/>',
+    up: '<path d="m6 15 6-6 6 6"/>', down: '<path d="m6 9 6 6 6-6"/>',
+    trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
+    trend: '<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
+    target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+    reset: '<path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4"/>',
+    play: '<path d="M7 4.5v15l12-7.5z"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>'
   };
+  const chev = () => h('span', { 'aria-hidden': 'true', style: 'display:contents', html: `<svg class="chev" viewBox="0 0 24 24">${I.chev}</svg>` });
   function renderNav(show) {
     let nav = document.getElementById('nav');
     if (!show) { if (nav) nav.hidden = true; return; }
@@ -221,12 +295,28 @@
     nav.hidden = false;
     nav.innerHTML = '';
     const inner = h('div', { class: 'in' });
+    const icons = { train: I.home, plan: I.plan, library: I.lib, progress: I.prog, settings: I.prof };
     for (const k of ['train', 'plan', 'library', 'progress', 'settings']) {
       inner.append(h('button', { type: 'button', id: 'nav-' + k, 'aria-current': state.ui.tab === k ? 'page' : null,
-        onclick: () => { state.ui.tab = k; save(); render(); window.scrollTo(0, 0); } },
-        h('span', { html: `<svg viewBox="0 0 24 24">${ICONS[k]}</svg>` }), t('nav_' + k)));
+        onclick: () => { state.ui.tab = k; state.ui.editing = false; save(); render(); window.scrollTo(0, 0); } },
+        h('span', { html: `<svg viewBox="0 0 24 24">${icons[k]}</svg>` }), k === 'train' ? t('nav_today') : t('nav_' + k)));
     }
     nav.append(inner);
+  }
+
+  // ---------- welcome (first start, no profile yet) ----------
+  function renderWelcome() {
+    const root = h('div', { class: 'wrap welcome', id: 'welcome' });
+    root.append(h('div', { class: 'wtop' }, segment('wlang', [['de', 'DE'], ['en', 'EN']], lang(), v => { state.tmpLang = v; render(); })));
+    root.append(h('div', { class: 'wart', 'aria-hidden': 'true' }, h('span', { class: 'k' }, t('benchEx')), h('span', { class: 'v' }, '+12,5 kg'),
+      h('div', { class: 'wbars' }, [34, 40, 44, 52, 50, 62, 74, 96].map(v => h('i', { style: `height:${v}%` })))));
+    const [l1, l2] = t('welcomeTitle').split('\n');
+    root.append(h('div', null, h('div', { class: 'brand' }, 'Satz', h('i', null, '.')), h('h1', { style: 'margin-top:10px' }, l1, h('br'), l2), h('p', { class: 'lead' }, t('welcomeLead'))));
+    root.append(h('div', { class: 'wbtns' },
+      h('button', { type: 'button', class: 'btn big', id: 'start-setup', onclick: () => { state.ui.setup = true; render(); window.scrollTo(0, 0); } }, t('letsGo'), ic(I.chev)),
+      h('button', { type: 'button', class: 'btn ghost', id: 'restore', onclick: () => importFile() }, t('restore')),
+      h('p', { class: 'wnote' }, t('welcomeNote'))));
+    return root;
   }
 
   // ---------- setup / profile form ----------
@@ -243,8 +333,12 @@
     const root = h('div', { class: 'wrap' });
     const draw = () => {
       root.innerHTML = '';
-      if (!isEdit) root.append(h('div', { class: 'hero' }, h('p', { class: 'eyebrow' }, 'Satz'), h('h1', null, tl('setupTitle')), h('p', null, tl('setupLead'))));
+      if (!isEdit) root.append(h('div', { class: 'top' }, h('button', { type: 'button', class: 'iconbtn', id: 'setup-back', 'aria-label': tl('back'), onclick: () => { state.ui.setup = false; render(); } }, ic(I.back)), h('div', { class: 'brand' }, 'Satz', h('i', null, '.'))),
+        h('div', { class: 'setup-hero' }, h('h1', null, tl('setupTitle')), h('p', null, tl('setupLead'))));
       const form = h('div', { class: 'form' });
+      const nmIn = h('input', { class: 'search', id: 'pname', autocomplete: 'given-name', maxlength: 30, value: draft.name || '' });
+      nmIn.addEventListener('input', () => { draft.name = nmIn.value.trim().slice(0, 30); });
+      form.append(h('div', { class: 'q' }, h('span', { class: 'ql' }, tl('name')), nmIn, h('span', { class: 'help' }, tl('nameHelp'))));
       form.append(h('div', { class: 'q' }, h('span', { class: 'ql' }, tl('lang')),
         segment('lang', [['de', 'Deutsch'], ['en', 'English']], draft.lang, v => { draft.lang = v; draw(); })));
       form.append(h('div', { class: 'q' }, h('span', { class: 'ql' }, tl('sex')),
@@ -291,10 +385,12 @@
         const bwv = document.getElementById('bw'); if (bwv) draft.bw = num(bwv.value) || null;
         const wd = draft.wdays.length === +draft.days ? draft.wdays.slice().sort() : weekdays({ days: draft.days }).slice();
         const p = { sex: draft.sex, goal: draft.goal, level: draft.level, days: draft.days, tmin: draft.tmin, tmax: draft.tmax, split: draft.split, wdays: wd, bw: draft.bw || null, lang: draft.lang };
+        if (draft.name) p.name = draft.name;
         const changedPlan = !state.profile || state.profile.days !== p.days || state.profile.goal !== p.goal || state.profile.split !== p.split;
         if (changedPlan || !state.programStart) state.programStart = thisMonday();
-        state.profile = p; if (changedPlan) state.ui.day = null; state.ui.tab = 'train'; save(); render(); window.scrollTo(0, 0);
-        if (isEdit) toast(t('saved'));
+        state.profile = p; if (changedPlan) state.ui.day = null; state.ui.setup = false; delete state.tmpLang;
+        if (isEdit) { closeSheet(); save(); render(true); toast(t('saved')); return; }
+        state.ui.tab = 'train'; save(); render(); window.scrollTo(0, 0);
       } }, isEdit ? tl('save') : tl('start')));
       root.append(form);
     };
@@ -316,7 +412,7 @@
   function setCore(dayIdx, core) {
     // exercises whose data isn't loaded yet are not shown, so carry them over instead of losing them
     const missing = (edits()[dayIdx] || []).filter(it => it && !BY_ID[it.id]);
-    edits()[dayIdx] = core.concat(missing); save(); render();
+    edits()[dayIdx] = core.concat(missing); save(); render(true);
   }
   function dayKind(day) {
     let lo = 0, up = 0;
@@ -326,58 +422,109 @@
   const rxText = it => (it.ex.cardio ? `${it.reps} ${t('minutes')}` : `${it.sets} × ${it.reps}${it.ex.side ? ' ' + t('perSide') : ''}${kgText(it) ? ' @ ' + kgText(it) + ' kg' : ''}`);
   const fmtKg = x => String(x).replace('.', lang() === 'de' ? ',' : '.');
 
-  function renderTraining() {
+  // ---------- shared numbers ----------
+  const nSets = it => (it.ex.cardio ? 1 : (+it.sets || 1));
+  const liftSets = day => day.items.reduce((a, it) => a + (it.ex.cardio ? 0 : +it.sets || 0), 0);
+  const doneOf = (key, it) => { const s = state.log[key]; return s && s.sets[it.id] ? s.sets[it.id].filter(isDoneSet).length : 0; };
+  function dayProgress(day) {
+    const key = sessKey(today(), day.i);
+    let a = 0, b = 0;
+    day.items.forEach(it => { const n = nSets(it); b += n; a += Math.min(n, doneOf(key, it)); });
+    return { a, b };
+  }
+  function weekStats() {
+    const mon = thisMonday(); let sets = 0, vol = 0;
+    for (const k in state.log) {
+      const s = state.log[k]; if (mondayOf(k.split('#')[0]) !== mon || !sessionHasWork(s)) continue;
+      for (const arr of Object.values(s.sets)) for (const x of arr) if (isDoneSet(x)) { sets++; vol += (+x.kg || 0) * (+x.reps || 0); }
+    }
+    return { sets, vol };
+  }
+  const fmtVol = v => (v >= 1000 ? fmtKg((Math.round(v / 100) / 10).toFixed(1)) + ' t' : Math.round(v) + ' kg');
+  const ddmm = d => d.slice(8, 10) + '.' + d.slice(5, 7) + '.';
+  // personal records: every time the heaviest set of an exercise beats the previous best
+  function records() {
+    const keys = Object.keys(state.log).filter(k => sessionHasWork(state.log[k])).sort();
+    const best = {}, events = [];
+    for (const k of keys) {
+      const d = k.split('#')[0];
+      for (const [id, arr] of Object.entries(state.log[k].sets)) {
+        const ex = BY_ID[id]; if (!ex || ex.cardio) continue;
+        let top = null;
+        for (const s of arr) if (isDoneSet(s) && +s.kg > 0 && (!top || +s.kg > +top.kg || (+s.kg === +top.kg && (+s.reps || 0) > (+top.reps || 0)))) top = s;
+        if (!top) continue;
+        const b = best[id], kg = +top.kg, reps = +top.reps || 0;
+        if (!b || kg > b.kg || (kg === b.kg && reps > b.reps)) { const ev = { id, d, kg, reps, first: !b }; best[id] = ev; events.push(ev); }
+      }
+    }
+    return { best, events };
+  }
+  const initial = () => { const n = state.profile && state.profile.name; return n ? n.trim().charAt(0).toUpperCase() : h('span', { style: 'display:contents', html: `<svg viewBox="0 0 24 24">${I.prof}</svg>` }); };
+  const todayWd = () => (new Date().getDay() + 6) % 7;
+  function stat(v, l) { return h('div', { class: 'stat' }, h('b', null, v), h('span', null, l)); }
+
+  // ---------- Heute (home) ----------
+  function pickDay(w) {
+    const done = doneDaysThisWeek();
+    if (state.ui.day == null || state.ui.day >= w.length || state.ui.dayDate !== today()) {
+      const wd = todayWd();
+      const nxt = w.find(d => d.wd === wd) || w.find(d => !done.has(d.i) && d.wd > wd) || w.find(d => !done.has(d.i)) || w[0];
+      state.ui.day = nxt.i; state.ui.dayDate = today();
+    }
+    return w[state.ui.day];
+  }
+  function renderHome() {
     const w = week();
     const done = doneDaysThisWeek();
-    if (state.ui.day == null || state.ui.day >= w.length) {
-      const nxt = w.find(d => !done.has(d.i));
-      state.ui.day = nxt ? nxt.i : 0;
-    }
-    const day = w[state.ui.day];
-    const editing = !!state.ui.editing;
-    const root = h('div', { class: 'wrap' });
+    const day = pickDay(w);
     const p = prof();
+    const root = h('div', { class: 'wrap', id: 'home' });
     root.append(h('div', { class: 'top' }, h('div', { class: 'brand' }, 'Satz', h('i', null, '.')),
-      h('button', { type: 'button', class: 'pill', id: 'profile-pill', onclick: () => { state.ui.tab = 'settings'; save(); render(); } },
-        `${L(GOALS[p.goal])} · ${p.days}× · ${p.tmin}–${p.tmax} ${t('min')}`)));
+      h('button', { type: 'button', class: 'avatar', id: 'profile-pill', 'aria-label': t('profile'), onclick: () => { state.ui.tab = 'settings'; save(); render(); window.scrollTo(0, 0); } }, initial())));
+    const prog = dayProgress(day);
+    const wd = todayWd(), restToday = !w.some(d => d.wd === wd);
+    const hello = prog.b && prog.a >= prog.b ? t('helloDone') : restToday && day.wd !== wd ? t('helloRest') : dayKind(day) === 'lower' ? t('helloLower') : t('helloUpper');
+    const dstr = new Date().toLocaleDateString(lang() === 'de' ? 'de-DE' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+    root.append(h('div', { class: 'hello' }, h('p', null, `${dstr} · ${t('cycle').replace('{w}', cycleWeek())}`), h('h1', null, hello)));
+    root.append(weekStrip(w, done, d => { state.ui.day = d.i; state.ui.dayDate = today(); save(); render(true); }));
 
-    root.append(weekStrip(w, done, d => { state.ui.day = d.i; save(); render(); }));
-
-    const totalSets = day.items.reduce((a, it) => a + (it.ex.cardio ? 0 : +it.sets || 0), 0);
     const inRange = day.minutes <= p.tmax + 2 && day.minutes >= p.tmin - 5;
-    root.append(h('div', { class: 'sess' },
-      h('p', { class: 'eyebrow' }, `${t('day')} ${day.i + 1} ${t('of')} ${w.length} · ${WD[lang()][day.wd]} · ${t('cycle').replace('{w}', cycleWeek())}`),
-      h('h2', null, L(day)),
-      h('div', { class: 'tags' },
-        h('span', { class: 'tag' + (inRange ? '' : ' warn') }, `⏱ ~${day.minutes} ${t('min')}`),
-        h('span', { class: 'tag' }, `${day.items.length} ${t('exercises')}`), h('span', { class: 'tag' }, `${totalSets} ${t('sets')}`),
-        day.edited ? h('span', { class: 'tag' }, '✎ ' + t('editedTag')) : null),
-      h('div', { class: 'sess-actions' },
-        h('button', { type: 'button', class: 'btn-s' + (editing ? ' on' : ''), id: 'edit-day', 'aria-pressed': editing, onclick: () => { state.ui.editing = !editing; save(); render(); } },
-          editing ? '✓ ' + t('editDone') : '✎ ' + t('editDay')),
-        day.edited ? h('button', { type: 'button', class: 'btn-s', id: 'reset-day', onclick: () => { delete edits()[day.i]; save(); render(); toast(t('resetDone')); } }, '↺ ' + t('resetDay')) : null)));
+    const lift = liftSets(day);
+    const label = prog.b && prog.a >= prog.b ? t('viewWorkout') : prog.a ? t('continueWorkout') : t('startWorkout');
+    root.append(h('section', { class: 'today', id: 'today-card' },
+      h('div', { class: 'th' }, h('p', { class: 'eyebrow' }, `${day.wd === wd ? t('today') : WD[lang()][day.wd]} · ${t('day')} ${day.i + 1} ${t('of')} ${w.length}`),
+        h('span', { class: inRange ? '' : 'warn' }, `~${day.minutes} ${t('min')}`)),
+      h('h2', null, L(day), day.edited ? h('span', { class: 'tag plain', style: 'margin-left:10px;vertical-align:middle;font-family:var(--text);letter-spacing:0' }, '✎ ' + t('editedTag')) : null),
+      h('div', { class: 'preview' }, day.items.slice(0, 3).map(it => h('div', { class: 'pv' }, h('span', null, nameOf(it.ex)), h('span', null, rxText(it)))),
+        h('small', null, day.items.length > 3 ? t('moreEx').replace('{n}', day.items.length - 3).replace('{s}', lift) : `${lift} ${t('sets')}`)),
+      prog.a ? h('div', { class: 'prog-line' }, h('span', null, t('setsDone').replace('{a}', prog.a).replace('{b}', prog.b)), h('div', { class: 'pbar' }, h('i', { style: `width:${(100 * prog.a / prog.b).toFixed(1)}%` }))) : null,
+      h('button', { type: 'button', class: 'btn big', id: 'start-workout', onclick: () => startWorkout(day) }, ic(I.play, 'play'), label),
+      h('div', { class: 'today-acts' },
+        h('button', { type: 'button', class: 'btn-s', id: 'edit-day', onclick: () => { state.ui.editing = true; state.ui.eOpen = null; save(); render(); window.scrollTo(0, 0); } }, ic(I.edit), t('editDay')),
+        h('button', { type: 'button', class: 'btn-s', id: 'share-day', onclick: () => sharePlan(day.i) }, ic(I.share), t('share')),
+        day.edited ? h('button', { type: 'button', class: 'btn-s', id: 'reset-day', onclick: () => { delete edits()[day.i]; save(); render(true); toast(t('resetDone')); } }, ic(I.reset), t('resetDay')) : null)));
 
     if (deloadNow()) root.append(h('div', { class: 'banner' }, h('b', null, '🌙 ' + t('deload')), h('span', null, t('deloadOn')), h('button', { type: 'button', class: 'btn-s', id: 'deload-off', onclick: () => setDeload(false) }, t('deloadOff'))));
     else if (cycleWeek() === 8 && (state.deload || {})[thisMonday()] == null) root.append(h('div', { class: 'banner' }, h('b', null, '🌙 ' + t('deloadSuggest')), h('span', null, t('deloadOn')), h('button', { type: 'button', class: 'btn-s on', id: 'deload-on', onclick: () => setDeload(true) }, t('deloadBtn'))));
-    if (editing) root.append(h('p', { class: 'hint' }, t('editHint'), ' ', t('planKgHelp')));
-    const kind = dayKind(day);
-    if (!editing) root.append(listBlock(t('warmup'), `~${WARM_MIN} ${t('min')}`, WARM[kind], 'warm'));
 
-    root.append(h('div', { class: 'block-h stack' }, h('h3', null, t('main')), editing ? null : h('span', null, t('finishHint'))));
-    const cards = h('div', { class: 'cards' });
-    let ci = 0;
-    day.items.forEach((it, idx) => { cards.append(editing ? editCard(day, it, idx, it.fixed ? -1 : ci) : card(w, day, it, idx, it.fixed ? -1 : ci)); if (!it.fixed) ci++; });
-    root.append(cards);
-    if (editing) root.append(h('button', { type: 'button', class: 'btn ghost add', id: 'add-ex', onclick: () => openPicker(day.i, null) }, '+ ' + t('addExercise')));
-
-    if (!editing) {
-      root.append(listBlock(t('cooldown'), `~${COOL_MIN} ${t('min')}`, COOL[kind], 'cool'));
-      const todaySess = state.log[sessKey(today(), day.i)];
-      root.append(h('button', { type: 'button', class: 'btn ghost', id: 'share-workout', hidden: !(todaySess && sessionHasWork(todaySess)), style: 'width:100%;margin-top:12px', onclick: () => shareWorkout(day) }, '↗ ' + t('shareWorkout')));
-      root.append(h('details', { class: 'block', id: 'prog' }, h('summary', null, h('h3', null, t('progression')), h('span', null, '+')),
-        h('ul', { class: 'simple' }, h('li', null, t('prog1')), h('li', null, t('prog2')))));
-    }
+    const ws = weekStats();
+    root.append(h('div', { class: 'stats', id: 'week-stats' }, stat(`${done.size}/${p.days}`, t('trainingsWord')), stat(String(ws.sets), t('setsWord')), stat(fmtVol(ws.vol), t('movedWord'))));
+    const rec = records().events.filter(e => !e.first).pop();
+    root.append(h('button', { type: 'button', class: 'linkcard', id: 'pr-card', onclick: () => { state.ui.tab = 'progress'; if (rec) state.ui.progEx = rec.id; save(); render(); window.scrollTo(0, 0); } },
+      h('span', { class: 'ic' }, ic(I.trophy)),
+      h('span', { class: 'tx' }, h('b', null, rec ? t('newPr').replace('{x}', nameOf(BY_ID[rec.id])) : t('noPrYet')), h('span', null, rec ? `${fmtKg(rec.kg)} kg × ${rec.reps} · ${ddmm(rec.d)}` : t('noPrHelp'))),
+      chev()));
+    root.append(h('details', { class: 'block', id: 'prog' }, h('summary', null, h('h3', null, t('progression')), h('span', null, chev())),
+      h('ul', { class: 'simple' }, h('li', null, t('prog1')), h('li', null, t('prog2')))));
     return root;
+  }
+  function startWorkout(day) {
+    const old = state.ui.wo;
+    const same = old && old.day === day.i && old.date === today();
+    let first = day.items.findIndex(it => doneOf(sessKey(today(), day.i), it) < nSets(it));
+    state.ui.wo = { day: day.i, ex: same ? old.ex : Math.max(0, first), date: today(), start: same ? old.start : Date.now() };
+    state.ui.editing = false;
+    save(); render(); window.scrollTo(0, 0);
   }
 
   function setDeload(v) { state.deload = state.deload || {}; state.deload[thisMonday()] = v; save(); render(); }
@@ -431,191 +578,281 @@
 
   function weekStrip(w, done, onPick) {
     const strip = h('div', { class: 'week', id: 'week' });
+    const wdNow = todayWd();
     for (let i = 0; i < 7; i++) {
       const d = w.find(x => x.wd === i);
-      if (!d) { strip.append(h('div', { class: 'wd' }, h('span', { class: 'dn' }, WD[lang()][i]), h('span', { class: 'st', style: 'margin-top:10px' }, t('restDay')))); continue; }
-      const isDone = done.has(d.i);
-      strip.append(h('button', { type: 'button', class: 'wd' + (isDone ? ' done' : ''), id: 'day-' + d.i, 'aria-pressed': d.i === state.ui.day, onclick: () => onPick(d) },
-        h('span', { class: 'dn' }, WD[lang()][i]), h('span', { class: 'num' }, String(d.i + 1)), h('span', { class: 'st' }, isDone ? '✓' : '')));
+      const now = i === wdNow ? ' now' : '';
+      if (!d) { strip.append(h('div', { class: 'wd' + now, title: t('restDay') }, h('span', { class: 'dn' }, WD[lang()][i]), h('span', { class: 'num' }))); continue; }
+      const isDone = done.has(d.i), sel = d.i === state.ui.day;
+      strip.append(h('button', { type: 'button', class: 'wd' + (isDone ? ' done' : '') + now, id: 'day-' + d.i, 'aria-pressed': sel, 'aria-label': `${WD[lang()][i]} · ${t('day')} ${d.i + 1}${isDone ? ' ✓' : ''}`, onclick: () => onPick(d) },
+        h('span', { class: 'dn' }, WD[lang()][i]), h('span', { class: 'num' }, isDone && !sel ? '✓' : String(d.i + 1))));
     }
     return strip;
   }
 
   function listBlock(title, meta, rows, id) {
     const d = h('details', { class: 'block', id });
-    d.append(h('summary', null, h('h3', null, title), h('span', null, meta)));
+    d.append(h('summary', null, h('h3', null, title), h('span', null, meta, chev())));
     const ul = h('ul', { class: 'simple' });
     for (const r of rows) ul.append(h('li', null, h('span', null, lang() === 'de' ? r[1] : r[0]), h('span', { class: 'amt' }, amt(r[2]))));
     d.append(ul);
     return d;
   }
 
-  function card(w, day, it, idx, coreIdx) {
-    const ex = it.ex;
+  // ---------- workout mode: one exercise at a time ----------
+  function clock() {
+    const st = (state.ui.wo && state.ui.wo.start) || Date.now();
+    const s = Math.max(0, Math.floor((Date.now() - st) / 1000)), hh = Math.floor(s / 3600);
+    return (hh ? hh + ':' + pad2(Math.floor(s / 60) % 60) : String(Math.floor(s / 60))) + ':' + pad2(s % 60);
+  }
+  setInterval(() => { const c = document.getElementById('wo-clock'); if (c) c.textContent = clock(); }, 1000);
+  function goEx(i) { const wo = state.ui.wo; wo.ex = i; delete wo.set; save(); render(); window.scrollTo(0, 0); }
+  function bigStep(id, value, unit, dec, inc, set, mode) {
+    const inp = h('input', { id, inputmode: mode, autocomplete: 'off', enterkeyhint: 'done', value: value === '' ? '' : (mode === 'decimal' ? fmtKg(value) : String(value)), placeholder: '–', 'aria-label': unit });
+    inp.addEventListener('change', () => set(num(inp.value)));
+    inp.addEventListener('focus', () => inp.select());
+    return h('div', { class: 'bstep' }, h('button', { type: 'button', id: id + '-dec', 'aria-label': '− ' + unit, onclick: dec }, '−'), h('label', null, inp, h('span', null, unit)), h('button', { type: 'button', id: id + '-inc', 'aria-label': '+ ' + unit, onclick: inc }, '+'));
+  }
+  function renderWorkout() {
+    const w = week();
+    const wo = state.ui.wo;
+    if (wo.date !== today()) { wo.date = today(); wo.start = Date.now(); }
+    const day = w[wo.day] || w[0];
+    if (!(wo.ex >= 0 && wo.ex < day.items.length)) wo.ex = 0;
+    const idx = wo.ex, it = day.items[idx], ex = it.ex;
     const key = sessKey(today(), day.i);
-    const sess = state.log[key] || { sets: {} };
-    const rows = (sess.sets[ex.id] || []);
+    let coreIdx = -1;
+    { let c = -1; day.items.forEach((x, i) => { if (!x.fixed) c++; if (i === idx && !x.fixed) coreIdx = c; }); }
+    const prog = dayProgress(day);
+    const root = h('div', { class: 'wrap', id: 'workout' });
+    root.append(h('div', { class: 'wo-head' },
+      h('button', { type: 'button', class: 'iconbtn', id: 'wo-close', 'aria-label': t('closeWorkout'), onclick: () => { state.ui.wo = null; save(); render(); window.scrollTo(0, 0); } }, ic(I.x)),
+      h('div', { class: 'ttl' }, h('div', { class: 'tl' }, h('span', null, L(day)), h('span', { id: 'wo-clock' }, clock())),
+        h('div', { class: 'pbar' }, h('i', { style: `width:${prog.b ? (100 * prog.a / prog.b).toFixed(1) : 0}%` })))));
+    root.append(h('div', { class: 'wo-strip', id: 'wo-strip' }, day.items.map((x, i) => {
+      const dn = doneOf(key, x) >= nSets(x);
+      return h('button', { type: 'button', id: 'wo-go-' + i, class: dn ? 'done' : '', 'aria-current': i === idx ? 'step' : null, 'aria-label': `${i + 1}. ${nameOf(x.ex)}${dn ? ' ✓' : ''}`, onclick: () => goEx(i) }, dn && i !== idx ? '✓' : String(i + 1));
+    })));
+    root.append(h('div', { class: 'wo-ex' },
+      h('button', { type: 'button', class: 'thumb', 'aria-label': t('howto') + ': ' + nameOf(ex), onclick: () => openDetail(ex) }, figure(ex)),
+      h('div', null, h('p', { class: 'eyebrow' }, t('exNofM').replace('{a}', idx + 1).replace('{b}', day.items.length)),
+        it.fixed ? h('span', { class: 'badge fix' }, '📌 ' + t('routine')) : (it.finisher ? h('span', { class: 'badge' }, t('finisher')) : null),
+        h('h2', null, nameOf(ex)),
+        h('button', { type: 'button', class: 'linkbtn', id: 'wo-how', onclick: () => openDetail(ex) }, t('seeHow')))));
+    root.append(h('div', { class: 'wo-rx' }, h('span', { class: 'tag plain', id: 'wo-rx' }, rxText(it)), it.rest && !ex.cardio ? h('span', { class: 'tag plain' }, `${it.rest} s ${t('pause')}`) : null, h('span', { class: 'tag plain' }, L(SM[ex.sm]))));
+
+    // target for today (progression / planned weights)
     const last = lastFor(ex.id, key);
-    const el = h('article', { class: 'card' + (it.fixed ? ' fixed' : ''), id: 'card-' + idx });
-    const lastTxt = last ? `${t('last')}: ${last.map(s => (s.kg ? s.kg + ' kg × ' : '') + (s.reps || '–')).join(' · ')}` : (ex.cardio ? '' : t('noLast'));
     const hasPlan = !ex.cardio && !!kgText(it);
     const pss = perSetPlan(it);
     const sug = (pss ? suggestPerSet(it, last, pss) : suggest(it, last)) || (hasPlan && !(last && last.length) ? { kg: planAt(it, 0), txt: kgText(it), reps: (range(it.reps) || [''])[0], why: pss ? t('perSetWhy') : t('planned'), plan: true } : null);
-    const planLine = hasPlan && sug && !sug.plan && (sug.up || !sug.kgs) ? h('div', { class: 'last' }, `📋 ${t('planned')}: ${kgText(it)} kg`) : null;
     const same = sug && (sug.kgs ? pss && sug.kgs.every((x, i) => x === pss[i]) : planAt(it, 0) >= sug.kg);
     const canApply = hasPlan && sug && sug.up && !same && coreIdx >= 0;
-    const applyBtn = canApply ? h('button', { type: 'button', class: 'btn-s on apply', id: `apply-${idx}`, onclick: () => {
-      const c = coreOf(day), item = c[coreIdx]; if (!item) return;
-      if (sug.kgs) { item.kgs = sug.kgs.slice(); item.kg = sug.kgs[0]; } else { item.kg = sug.kg; delete item.kgs; }
-      setCore(day.i, c); toast(t('planUpdated'));
-    } }, '📋 ' + t('applyPlan')) : null;
+    if (sug) root.append(h('div', { class: 'sug' + (sug.up ? ' up' : ''), id: 'wo-sug' },
+      h('b', null, ic(sug.up ? I.trend : I.target), `${t('target')}: ${sug.txt || fmtKg(sug.kg)} kg${sug.reps ? ' × ' + sug.reps : ''}`), h('span', null, sug.why),
+      canApply ? h('button', { type: 'button', class: 'btn-s on apply', id: `apply-${idx}`, onclick: () => {
+        const c = coreOf(day), item = c[coreIdx]; if (!item) return;
+        if (sug.kgs) { item.kgs = sug.kgs.slice(); item.kg = sug.kgs[0]; } else { item.kg = sug.kg; delete item.kgs; }
+        setCore(day.i, c); toast(t('planUpdated'));
+      } }, '📋 ' + t('applyPlan')) : null));
     const firstMain = day.items.findIndex(x => x.main && !x.fixed) === idx;
     const wu = it.main && (firstMain || ((range(it.reps) || [9])[0] <= 6)) ? (sug ? warmup(ex, sug.kg) : (firstMain ? t('warmupFirst') : null)) : null;
+    const planLine = hasPlan && sug && !sug.plan && (sug.up || !sug.kgs) ? `📋 ${t('planned')}: ${kgText(it)} kg` : null;
+    const lastTxt = last ? `${t('last')}: ${last.map(s => (s.kg ? fmtKg(s.kg) + ' kg × ' : '') + (s.reps || '–')).join(' · ')}` : (ex.cardio ? '' : t('noLast'));
+    if (planLine || wu || lastTxt) root.append(h('div', { class: 'wo-meta' }, planLine ? h('span', null, planLine) : null, wu ? h('span', null, `🔥 ${t('warmupSets')}: ${wu}`) : null, lastTxt ? h('span', null, lastTxt) : null));
+    if (idx === 0) root.append(listBlock(t('warmup'), `~${WARM_MIN} ${t('min')}`, WARM[dayKind(day)], 'warm'));
 
-    el.append(h('div', { class: 'card-top' },
-      h('button', { type: 'button', class: 'figbtn', 'aria-label': t('howto') + ': ' + nameOf(ex), onclick: () => openDetail(ex) },
-        h('span', { class: 'n' }, pad2(idx + 1)), figure(ex)),
-      h('div', null,
-        it.fixed ? h('span', { class: 'badge fix' }, '📌 ' + t('routine')) : (it.finisher ? h('span', { class: 'badge' }, t('finisher')) : null),
-        h('h4', null, nameOf(ex)),
-        h('div', { class: 'sm' }, L(SM[ex.sm])),
-        h('div', { class: 'rx' }, h('span', null, h('b', null, rxText(it))), it.rest ? h('span', { class: 'muted' }, `${it.rest} s ${t('pause')}`) : null),
-        sug ? h('div', { class: 'sug' + (sug.up ? ' up' : '') }, h('b', null, `${sug.plan ? '📋' : '🎯'} ${t('target')}: ${sug.txt || fmtKg(sug.kg)} kg${sug.reps ? ' × ' + sug.reps : ''}`), h('span', null, sug.why)) : null,
-        planLine, applyBtn,
-        wu ? h('div', { class: 'last' }, `🔥 ${t('warmupSets')}: ${wu}`) : null,
-        lastTxt ? h('div', { class: 'last' }, lastTxt) : null,
-        h('div', { class: 'card-actions' },
-          coreIdx >= 0 ? h('button', { type: 'button', class: 'linkbtn', id: `swap-${idx}`, onclick: () => openPicker(day.i, coreIdx) }, '⇄ ' + t('swap')) : null,
-          h('button', { type: 'button', class: 'linkbtn', onclick: () => openDetail(ex) }, t('howto'))))));
-
-    const setsEl = h('div', { class: 'sets' });
-    const n = ex.cardio ? 1 : (+it.sets || 1);
-    const refresh = () => {
-      const arr = (state.log[key] && state.log[key].sets[ex.id]) || [];
-      el.classList.toggle('complete', arr.filter(isDoneSet).length >= n);
-      const sw = document.getElementById('share-workout');
-      if (sw && state.log[key]) sw.hidden = !sessionHasWork(state.log[key]);
+    // sets
+    const n = nSets(it);
+    const rowsNow = () => ((state.log[key] && state.log[key].sets[ex.id]) || []);
+    const ph = s => (last && last[Math.min(s, last.length - 1)]) || {};
+    const kgPh = s => (ex.cardio ? '' : sug && sug.kgs ? (sug.kgs[s] || '') : pss ? planAt(it, s) : sug ? sug.kg : (ph(s).kg || ''));
+    const repPh = s => (ex.cardio ? (parseInt(it.reps, 10) || '') : sug ? sug.reps : (ph(s).reps || (range(it.reps) || [''])[0]));
+    const has = v => v !== '' && v != null;
+    const kgOf = s => { const r = rowsNow()[s] || {}; return has(r.kg) ? r.kg : kgPh(s); };
+    const repOf = s => { const r = rowsNow()[s] || {}; return has(r.reps) ? r.reps : repPh(s); };
+    const write = (s, patch) => {
+      const ss = state.log[key] || (state.log[key] = { sets: {} });
+      const arr = ss.sets[ex.id] || (ss.sets[ex.id] = []);
+      arr[s] = Object.assign({}, arr[s] || {}, patch);
+      for (let i = 0; i < arr.length; i++) if (!arr[i]) arr[i] = {};
+      save();
     };
+    const rows = rowsNow();
+    const firstOpen = from => { for (let i = from; i < n; i++) if (!(rowsNow()[i] || {}).done) return i; for (let i = 0; i < n; i++) if (!(rowsNow()[i] || {}).done) return i; return -1; };
+    const cur = wo.set != null && wo.set < n ? wo.set : firstOpen(0);
+    const step = ex.cat === 'db' || ex.cat === 'kb' ? 1 : 2.5;
+    const setsEl = h('div', { class: 'sets', id: 'wo-sets' });
     for (let s = 0; s < n; s++) {
-      const cur = rows[s] || {};
-      const ph = last && last[Math.min(s, last.length - 1)] || {};
-      const row = h('div', { class: 'setrow' + (cur.done ? ' done' : '') });
-      const kgIn = h('input', { id: `kg-${idx}-${s}`, inputmode: 'decimal', autocomplete: 'off', placeholder: ex.cardio ? '' : (sug && sug.kgs ? (sug.kgs[s] ? fmtKg(sug.kgs[s]) : '') : pss ? fmtKg(planAt(it, s)) : sug ? fmtKg(sug.kg) : (ph.kg || '')), value: cur.kg || '', 'aria-label': `${nameOf(ex)} ${t('kg')} ${s + 1}` });
-      const repIn = h('input', { id: `reps-${idx}-${s}`, inputmode: 'numeric', autocomplete: 'off', placeholder: ex.cardio ? (parseInt(it.reps, 10) || '') : (sug ? sug.reps : (ph.reps || '')), value: cur.reps || '', 'aria-label': `${nameOf(ex)} ${t('reps')} ${s + 1}` });
-      const write = (patch) => {
-        const ss = state.log[key] || (state.log[key] = { sets: {} });
-        const arr = ss.sets[ex.id] || (ss.sets[ex.id] = []);
-        arr[s] = Object.assign({}, arr[s] || {}, patch);
-        for (let i = 0; i < arr.length; i++) if (!arr[i]) arr[i] = {};
-        save();
-      };
-      kgIn.addEventListener('change', () => write({ kg: num(kgIn.value) }));
-      repIn.addEventListener('change', () => write({ reps: num(repIn.value) }));
-      const tick = h('button', { type: 'button', class: 'tick', id: `tick-${idx}-${s}`, 'aria-pressed': !!cur.done, 'aria-label': `${nameOf(ex)} ${t('sets')} ${s + 1}`, html: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' });
-      tick.addEventListener('click', () => {
-        const nowDone = tick.getAttribute('aria-pressed') !== 'true';
+      const r = rows[s] || {};
+      const isDone = !!r.done, isCur = s === cur;
+      const k = kgOf(s), rp = repOf(s);
+      const main = ex.cardio ? `${has(rp) ? rp : '–'} ${t('minutes')}` : has(k) && +k ? `${fmtKg(k)} kg × ${has(rp) ? rp : '–'}` : `${has(rp) ? rp : '–'} ${t('reps')}`;
+      const ls = last && last[s] ? `${t('lastTimeShort')} ${last[s].kg ? fmtKg(last[s].kg) + ' × ' : ''}${last[s].reps || '–'}` : '';
+      const sub = [isDone ? t('doneLbl') : isCur ? t('currentSet') : t('planned'), ls].filter(Boolean).join(' · ');
+      const tick = h('button', { type: 'button', class: 'tick', id: `tick-${idx}-${s}`, 'aria-pressed': isDone, 'aria-label': `${t('setN')} ${s + 1} ✓`, html: `<svg viewBox="0 0 24 24">${I.check}</svg>`, onclick: () => {
+        const nowDone = !(rowsNow()[s] || {}).done;
         const patch = { done: nowDone };
+        if (nowDone) { patch.kg = ex.cardio ? '' : num(kgOf(s)); patch.reps = num(repOf(s)); }
+        write(s, patch);
         if (nowDone) {
-          if (!kgIn.value && kgIn.placeholder) kgIn.value = kgIn.placeholder;  // num() accepts 62,5
-          if (!repIn.value && repIn.placeholder) repIn.value = repIn.placeholder;
-          patch.kg = num(kgIn.value); patch.reps = num(repIn.value);
-        }
-        write(patch);
-        tick.setAttribute('aria-pressed', nowDone); row.classList.toggle('done', nowDone); refresh();
-        if (nowDone && it.rest) {
-          if (s < n - 1) startRest(it.rest, nameOf(ex), `${t('nextSet')} ${s + 2}/${n}`);
-          else if (idx < day.items.length - 1) startRest(it.rest, nameOf(ex), `${t('nextEx')} ${nameOf(day.items[idx + 1].ex)}`);
-        }
-      });
-      row.append(h('span', { class: 'i' }, String(s + 1)),
-        ex.cardio ? h('div', { class: 'field' }, h('input', { disabled: true, value: '', placeholder: '–', 'aria-hidden': 'true' })) : h('div', { class: 'field' }, kgIn, h('span', null, 'kg')),
-        h('div', { class: 'field' }, repIn, h('span', null, ex.cardio ? t('minutes') : t('reps'))), tick);
-      setsEl.append(row);
+          wo.set = firstOpen(s + 1);
+          if (it.rest) {
+            if (s < n - 1) startRest(it.rest, nameOf(ex), t('restThen').replace('{x}', t('setX').replace('{n}', s + 2)));
+            else if (idx < day.items.length - 1) startRest(it.rest, nameOf(ex), t('restThen').replace('{x}', nameOf(day.items[idx + 1].ex)));
+          }
+        } else wo.set = s;
+        save(); render(true);
+      } });
+      const card = h('div', { class: 'setc' + (isDone ? ' done' : '') + (isCur ? ' cur' : ''), id: `set-${idx}-${s}` },
+        h('div', { class: 'sr0' }, h('span', { class: 'n' }, String(s + 1)),
+          h('button', { type: 'button', class: 'val', id: `setv-${idx}-${s}`, 'aria-expanded': isCur, onclick: () => { wo.set = isCur ? -1 : s; save(); render(true); } }, h('b', null, main), h('small', null, sub)),
+          tick));
+      if (isCur) {
+        const kv = () => num(kgOf(s)) || 0, rv = () => num(repOf(s)) || 0;
+        const setK = (v, re) => { write(s, { kg: v === '' ? '' : Math.max(0, Math.round(v * 100) / 100) }); if (re) render(true); };
+        const setR = (v, re) => { write(s, { reps: v === '' ? '' : Math.max(0, Math.round(v)) }); if (re) render(true); };
+        card.append(h('div', { class: 'steps2' + (ex.cardio ? ' one' : '') },
+          ex.cardio ? null : bigStep(`kg-${idx}-${s}`, has(k) ? num(k) : '', t('kg'), () => setK(Math.max(0, kv() - step), 1), () => setK(kv() + step, 1), v => setK(v), 'decimal'),
+          bigStep(`reps-${idx}-${s}`, has(rp) ? num(rp) : '', ex.cardio ? t('minutes') : t('reps'), () => setR(Math.max(0, rv() - 1), 1), () => setR(rv() + 1, 1), v => setR(v), 'numeric')));
+      }
+      setsEl.append(card);
     }
-    el.append(setsEl);
-    refresh();
-    return el;
+    root.append(setsEl);
+    if (idx === 0) root.append(h('p', { class: 'muted', style: 'font-size:13px;margin:12px 2px 0' }, t('finishHint')));
+    if (idx === day.items.length - 1) root.append(listBlock(t('cooldown'), `~${COOL_MIN} ${t('min')}`, COOL[dayKind(day)], 'cool'));
+
+    const isLast = idx === day.items.length - 1;
+    bottomBar(
+      coreIdx >= 0 ? h('button', { type: 'button', class: 'btn ghost', id: `swap-${idx}`, onclick: () => openPicker(day.i, coreIdx) }, t('swap'))
+        : h('button', { type: 'button', class: 'btn ghost', id: 'wo-prev', disabled: idx === 0, onclick: () => goEx(idx - 1) }, t('back')),
+      isLast ? h('button', { type: 'button', class: 'btn', id: 'wo-finish', onclick: () => finishWorkout(day) }, t('finishWorkout'))
+        : h('button', { type: 'button', class: 'btn', id: 'wo-next', onclick: () => goEx(idx + 1) }, t('nextExercise') + ' →'));
+    return root;
+  }
+  function finishWorkout(day) {
+    const prog = dayProgress(day);
+    const sess = state.log[sessKey(today(), day.i)] || { sets: {} };
+    let vol = 0;
+    for (const it of day.items) for (const x of (sess.sets[it.id] || [])) if (isDoneSet(x)) vol += (+x.kg || 0) * (+x.reps || 0);
+    const mins = Math.max(1, Math.round((Date.now() - ((state.ui.wo && state.ui.wo.start) || Date.now())) / 60000));
+    const ids = new Set(day.items.map(it => it.id));
+    const prs = records().events.filter(e => !e.first && e.d === today() && ids.has(e.id));
+    const end = () => { state.ui.wo = null; save(); closeSheet(); stopRest(); render(); window.scrollTo(0, 0); };
+    const body = h('div', null,
+      h('div', { class: 'sumbig' }, h('b', null, `${prog.a}/${prog.b}`), h('span', null, t('setsWord'))),
+      h('div', { class: 'stats' }, stat(`${mins} ${t('min')}`, t('durationLbl')), stat(fmtVol(vol), t('movedWord')), stat(String(prs.length), t('bests'))),
+      prs.map(e => h('div', { class: 'pr' }, h('span', { class: 'ic' }, ic(I.trophy)), h('span', null, nameOf(BY_ID[e.id])), h('b', null, `${fmtKg(e.kg)} kg × ${e.reps}`))),
+      prog.a < prog.b ? h('p', { class: 'hint' }, t('notAll').replace('{n}', prog.b - prog.a)) : null,
+      h('div', { class: 'btn-row', style: 'margin-top:16px' },
+        prog.a ? h('button', { type: 'button', class: 'btn ghost', id: 'share-workout', onclick: () => shareWorkout(day) }, ic(I.share), t('share')) : null,
+        h('button', { type: 'button', class: 'btn', id: 'wo-end', onclick: end }, t('done'))));
+    openSheet(prog.a >= prog.b ? t('greatJob') : t('summary'), body, 'summary');
   }
   const num = v => { const x = parseFloat(String(v).replace(',', '.')); return isFinite(x) ? x : ''; };
 
-  // Edit mode: reorder, remove, change sets/reps/rest. Routine items are edited in Settings.
+  // ---------- edit a day ----------
+  function endEdit() { state.ui.editing = false; state.ui.eOpen = null; state.ui.repCustom = null; save(); render(); window.scrollTo(0, 0); }
+  function renderEdit() {
+    const w = week();
+    if (state.ui.day == null || state.ui.day >= w.length) state.ui.day = 0;
+    const day = w[state.ui.day];
+    const p = prof();
+    const inRange = day.minutes <= p.tmax + 2 && day.minutes >= p.tmin - 5;
+    const root = h('div', { class: 'wrap', id: 'edit' });
+    root.append(h('div', { class: 'ed-head' },
+      h('button', { type: 'button', class: 'iconbtn', id: 'edit-back', 'aria-label': t('back'), onclick: endEdit }, ic(I.back)),
+      h('div', null, h('h2', null, L(day)), h('p', null, `${WD[lang()][day.wd]} · ${day.items.length} ${t('exercises')} · `,
+        h('b', { class: inRange ? '' : 'warn', id: 'edit-time' }, `~${day.minutes} ${t('min')}, ${(inRange ? t('fits') : t('notFits')).replace('{a}', p.tmin).replace('{b}', p.tmax)}`))),
+      day.edited ? h('button', { type: 'button', class: 'iconbtn', id: 'reset-day', 'aria-label': t('resetDay'), title: t('resetDay'), onclick: () => { delete edits()[day.i]; state.ui.eOpen = null; save(); render(true); toast(t('resetDone')); } }, ic(I.reset)) : h('span')));
+    root.append(h('p', { class: 'hint' }, t('editHint')));
+    const cards = h('div', { class: 'cards' });
+    let ci = 0;
+    day.items.forEach((it, idx) => { cards.append(editCard(day, it, idx, it.fixed ? -1 : ci)); if (!it.fixed) ci++; });
+    root.append(cards);
+    bottomBar(h('button', { type: 'button', class: 'btn ghost', id: 'add-ex', onclick: () => openPicker(day.i, null) }, '+ ' + t('addEx')),
+      h('button', { type: 'button', class: 'btn', id: 'edit-done', onclick: endEdit }, t('editDone')));
+    return root;
+  }
+  // planned kg for set s; keeps a single kg when all sets are the same
+  function setKgAt(item, s, v, n) {
+    const a = []; for (let i = 0; i < n; i++) a.push(planAt(item, i));
+    a[s] = v > 0 ? v : 0;
+    if (a.every(x => !x)) { delete item.kg; delete item.kgs; return; }
+    if (a.every(x => x === a[0])) { item.kg = a[0]; delete item.kgs; return; }
+    item.kgs = a; if (a[0]) item.kg = a[0]; else delete item.kg;
+  }
+  const REPS = ['6–8', '8–12', '12–15'];
   function editCard(day, it, idx, coreIdx) {
     const ex = it.ex;
-    const el = h('article', { class: 'card edit' + (it.fixed ? ' fixed' : ''), id: 'ecard-' + idx });
-    const head = h('div', { class: 'ehead' },
-      h('span', { class: 'mini' }, figure(ex)),
-      h('div', { class: 'ename' }, h('b', null, nameOf(ex)), h('small', null, L(SM[ex.sm]))));
-    if (it.fixed) {
-      head.append(h('button', { type: 'button', class: 'linkbtn', onclick: () => { state.ui.tab = 'settings'; state.ui.editing = false; save(); render(); setTimeout(() => { const r = document.getElementById('routines'); if (r) r.scrollIntoView(); }, 50); } }, '📌 ' + t('routine')));
-      el.append(head);
-      return el;
-    }
-    const core = coreOf(day);
-    const n = core.length;
+    const okey = day.i + ':' + idx;
+    const open = state.ui.eOpen === okey && !it.fixed;
+    const el = h('article', { class: 'ecard' + (open ? ' open' : '') + (it.fixed ? ' fixed' : ''), id: 'ecard-' + idx });
+    el.append(h('button', { type: 'button', class: 'ehd', id: 'ehd-' + idx, 'aria-expanded': it.fixed ? null : open, onclick: () => {
+      if (it.fixed) { state.ui.tab = 'settings'; state.ui.editing = false; save(); render(); setTimeout(() => { const r = document.getElementById('routines'); if (r) r.scrollIntoView(); }, 50); return; }
+      state.ui.eOpen = open ? null : okey; save(); render(true);
+    } }, h('span', { class: 'mini' }, figure(ex)), h('span', null, h('b', null, nameOf(ex)), h('small', null, (it.fixed ? '📌 ' : '') + rxText(it))), chev()));
+    if (!open) return el;
+    const n = coreOf(day).length;
     const mut = fn => { const c = coreOf(day); fn(c); setCore(day.i, c); };
-    head.append(h('div', { class: 'eact' },
-      h('button', { type: 'button', class: 'ib', 'aria-label': t('moveUp'), disabled: coreIdx === 0, onclick: () => mut(c => { [c[coreIdx - 1], c[coreIdx]] = [c[coreIdx], c[coreIdx - 1]]; }) }, '↑'),
-      h('button', { type: 'button', class: 'ib', 'aria-label': t('moveDown'), disabled: coreIdx === n - 1, onclick: () => mut(c => { [c[coreIdx + 1], c[coreIdx]] = [c[coreIdx], c[coreIdx + 1]]; }) }, '↓'),
+    const body = h('div', { class: 'ebody' });
+    body.append(h('div', { class: 'eact' },
+      h('button', { type: 'button', class: 'ib', id: `up-${idx}`, 'aria-label': t('moveUp'), disabled: coreIdx === 0, onclick: () => { state.ui.eOpen = day.i + ':' + (idx - 1); mut(c => { [c[coreIdx - 1], c[coreIdx]] = [c[coreIdx], c[coreIdx - 1]]; }); } }, '↑'),
+      h('button', { type: 'button', class: 'ib', id: `down-${idx}`, 'aria-label': t('moveDown'), disabled: coreIdx === n - 1, onclick: () => { state.ui.eOpen = day.i + ':' + (idx + 1); mut(c => { [c[coreIdx + 1], c[coreIdx]] = [c[coreIdx], c[coreIdx + 1]]; }); } }, '↓'),
+      h('span', { class: 'sp' }),
       h('button', { type: 'button', class: 'ib', id: `eswap-${idx}`, 'aria-label': t('swap'), onclick: () => openPicker(day.i, coreIdx) }, '⇄'),
-      h('button', { type: 'button', class: 'ib del', id: `del-${idx}`, 'aria-label': t('remove'), onclick: () => mut(c => { c.splice(coreIdx, 1); }) }, '✕')));
-    el.append(head);
-
-    const ctr = h('div', { class: 'ectl' });
+      h('button', { type: 'button', class: 'ib del', id: `del-${idx}`, 'aria-label': t('remove'), onclick: () => { state.ui.eOpen = null; mut(c => { c.splice(coreIdx, 1); }); } }, '✕')));
     if (ex.cardio) {
-      ctr.append(stepper(t('minutes'), +it.reps || 10, 5, 60, 5, v => mut(c => { c[coreIdx].reps = String(v); }), `min-${idx}`));
-    } else {
-      ctr.append(stepper(t('sets'), +it.sets || 3, 1, 8, 1, v => mut(c => { c[coreIdx].sets = v; }), `sets-${idx}`));
-      const repsIn = h('input', { class: 'tin', id: `ereps-${idx}`, value: it.reps, 'aria-label': t('reps') });
-      repsIn.addEventListener('change', () => mut(c => { c[coreIdx].reps = repsIn.value.trim() || it.reps; }));
-      ctr.append(h('label', { class: 'ef' }, h('span', null, t('reps')), repsIn));
-      const restSel = h('select', { class: 'tin', id: `erest-${idx}`, 'aria-label': t('pause') }, [30, 45, 60, 75, 90, 120, 150, 180].map(v => h('option', { value: v, selected: +it.rest === v }, v + ' s')));
-      restSel.addEventListener('change', () => mut(c => { c[coreIdx].rest = +restSel.value; }));
-      ctr.append(h('label', { class: 'ef' }, h('span', null, t('pause')), restSel));
-      const lastW = (lastFor(ex.id) || []).reduce((m, s) => Math.max(m, +s.kg || 0), 0);
-      const kgIn = h('input', { class: 'tin', id: `ekg-${idx}`, inputmode: 'decimal', autocomplete: 'off', value: it.kg ? fmtKg(it.kg) : '', placeholder: lastW ? fmtKg(lastW) : '–', 'aria-label': t('planKg') });
-      kgIn.addEventListener('change', () => mut(c => { const v = num(kgIn.value); if (v) c[coreIdx].kg = v; else delete c[coreIdx].kg; }));
-      ctr.append(h('label', { class: 'ef' }, h('span', null, t('planKg')), kgIn));
+      body.append(h('div', { class: 'ectl' }, stepper(t('minutes'), +it.reps || 10, 5, 60, 5, v => mut(c => { c[coreIdx].reps = String(v); }), `min-${idx}`)));
+      el.append(body); return el;
     }
-    el.append(ctr);
-    if (!ex.cardio) el.append(perSetEditor(day, it, idx, coreIdx, mut));
-    return el;
-  }
-  // Per-set planned weights: one field per set + pyramid / drop-set / same-weight shortcuts
-  function perSetEditor(day, it, idx, coreIdx, mut) {
-    const ex = it.ex, n = +it.sets || 1, key = day.i + '-' + coreIdx;
-    state.ui.perSet = state.ui.perSet || {};
-    const open = !!(state.ui.perSet[key] || perSetPlan(it));
-    const wrap = h('div', { class: 'perset' });
-    const tog = h('button', { type: 'button', class: 'linkbtn', id: `perset-${idx}`, 'aria-expanded': open, onclick: () => { state.ui.perSet[key] = !open; save(); render(); } },
-      (open ? '▾ ' : '▸ ') + t('perSet'));
-    wrap.append(tog);
-    if (!open) return wrap;
+    const restSel = h('select', { class: 'tin', id: `erest-${idx}`, 'aria-label': t('pause') }, [30, 45, 60, 75, 90, 120, 150, 180].map(v => h('option', { value: v, selected: +it.rest === v }, v + ' s')));
+    restSel.addEventListener('change', () => mut(c => { c[coreIdx].rest = +restSel.value; }));
+    body.append(h('div', { class: 'ectl' }, stepper(t('setsWord'), +it.sets || 3, 1, 8, 1, v => mut(c => { c[coreIdx].sets = v; }), `sets-${idx}`), h('label', { class: 'ef' }, h('span', null, t('pause')), restSel)));
+    // reps: presets or custom
+    const curR = String(it.reps).replace(/\s*[-–]\s*/, '–').trim();
+    const custom = !REPS.includes(curR) || state.ui.repCustom === okey;
+    const rc = h('div', { class: 'repchips', role: 'group', 'aria-label': t('repsLong') },
+      REPS.map((r, i) => h('button', { type: 'button', id: `rp-${idx}-${i}`, 'aria-pressed': !custom && curR === r, onclick: () => { state.ui.repCustom = null; mut(c => { c[coreIdx].reps = r; }); } }, r)),
+      h('button', { type: 'button', id: `rp-${idx}-c`, 'aria-pressed': custom, onclick: () => { state.ui.repCustom = okey; save(); render(true); const e = document.getElementById(`ereps-${idx}`); if (e) e.focus(); } }, t('custom')));
+    const repsBox = h('div', { class: 'ef' }, h('span', null, t('repsLong')), rc);
+    if (custom) {
+      const repsIn = h('input', { class: 'tin', id: `ereps-${idx}`, value: it.reps, 'aria-label': t('repsLong'), placeholder: '10 · 8–12 · 45 s' });
+      repsIn.addEventListener('change', () => mut(c => { c[coreIdx].reps = repsIn.value.trim() || it.reps; }));
+      repsBox.append(repsIn);
+    }
+    body.append(repsBox);
+    // weight per set
+    const nS = +it.sets || 1;
     const lastW = (lastFor(ex.id) || []).reduce((m, s) => Math.max(m, +s.kg || 0), 0);
-    const step = ex.cat === 'db' || ex.cat === 'kb' ? 1 : 2.5;
+    const kstep = ex.cat === 'db' || ex.cat === 'kb' ? 1 : 2.5;
     const inc = increment(ex);
     const grid = h('div', { class: 'psgrid' });
-    for (let s = 0; s < n; s++) {
-      const v = it.kgs && +it.kgs[s] > 0 ? it.kgs[s] : '';
-      const inp = h('input', { class: 'tin', id: `pskg-${idx}-${s}`, inputmode: 'decimal', autocomplete: 'off', value: v ? fmtKg(v) : '', placeholder: planAt(it, s) ? fmtKg(planAt(it, s)) : '–', 'aria-label': `${t('setN')} ${s + 1} ${t('kg')}` });
-      inp.addEventListener('change', () => mut(c => { const a = (c[coreIdx].kgs || []).slice(); while (a.length < n) a.push(0); a[s] = num(inp.value) || 0; c[coreIdx].kgs = a; }));
-      grid.append(h('label', { class: 'ef' }, h('span', null, `${t('setN')} ${s + 1}`), inp));
+    for (let s = 0; s < nS; s++) {
+      const v = planAt(it, s);
+      const inp = h('input', { id: `pskg-${idx}-${s}`, inputmode: 'decimal', autocomplete: 'off', value: v ? fmtKg(v) : '', placeholder: s === 0 && lastW ? fmtKg(lastW) : '–', 'aria-label': `${t('setN')} ${s + 1} ${t('kg')}` });
+      inp.addEventListener('change', () => mut(c => setKgAt(c[coreIdx], s, num(inp.value), nS)));
+      inp.addEventListener('focus', () => inp.select());
+      grid.append(h('label', null, h('span', null, `${t('setN')} ${s + 1}`), inp));
     }
-    wrap.append(grid);
-    const base = () => planAt(it, 0) || lastW;
-    const fill = fn => { const b = base(); if (!b) { toast(t('needKg')); return; } mut(c => { const a = []; for (let s = 0; s < n; s++) a.push(Math.max(step, roundTo(fn(b, s), step))); c[coreIdx].kgs = a; if (!c[coreIdx].kg) c[coreIdx].kg = a[0]; }); };
-    wrap.append(h('div', { class: 'psbtns' },
-      h('button', { type: 'button', class: 'btn-s', id: `pyr-${idx}`, onclick: () => fill((b, s) => b + s * inc) }, '↗ ' + t('pyramid')),
-      h('button', { type: 'button', class: 'btn-s', id: `drop-${idx}`, onclick: () => fill((b, s) => b * Math.pow(0.9, s)) }, '↘ ' + t('dropSet')),
-      h('button', { type: 'button', class: 'btn-s', id: `same-${idx}`, onclick: () => mut(c => { delete c[coreIdx].kgs; }) }, '= ' + t('sameKg'))));
-    wrap.append(h('p', { class: 'muted pshelp' }, t('perSetHelp').replace('{x}', fmtKg(inc))));
-    return wrap;
+    const pss = perSetPlan(it);
+    const mode = !pss ? (planAt(it, 0) ? 'same' : '') : pss.every((x, i) => i === 0 || x > pss[i - 1]) ? 'pyr' : pss.every((x, i) => i === 0 || x < pss[i - 1]) ? 'drop' : '';
+    const fill = fn => { const b = planAt(it, 0) || lastW; if (!b) { toast(t('needKg')); return; } mut(c => { const a = []; for (let s = 0; s < nS; s++) a.push(Math.max(kstep, roundTo(fn(b, s), kstep))); c[coreIdx].kgs = a; c[coreIdx].kg = a[0]; }); };
+    body.append(h('div', { class: 'ef' }, h('span', null, t('kgPerSet')), grid,
+      h('div', { class: 'modes', role: 'group' },
+        h('button', { type: 'button', id: `pyr-${idx}`, 'aria-pressed': mode === 'pyr', onclick: () => fill((b, s) => b + s * inc) }, '↗ ' + t('pyramid')),
+        h('button', { type: 'button', id: `drop-${idx}`, 'aria-pressed': mode === 'drop', onclick: () => fill((b, s) => b * Math.pow(0.9, s)) }, '↘ ' + t('dropSet')),
+        h('button', { type: 'button', id: `same-${idx}`, 'aria-pressed': mode === 'same', onclick: () => mut(c => { const x = c[coreIdx]; const k = planAt(x, 0) || (x.kgs || []).find(y => +y > 0) || lastW; if (k) x.kg = k; delete x.kgs; }) }, '= ' + t('same'))),
+      h('p', { class: 'pshelp' }, t('editPerSetHelp').replace('{x}', fmtKg(inc)))));
+    el.append(body);
+    return el;
   }
   function stepper(label, value, min, max, step, onSet, id) {
     return h('div', { class: 'ef' }, h('span', null, label),
       h('div', { class: 'stp' },
-        h('button', { type: 'button', class: 'ib', id: id + '-dec', disabled: value <= min, onclick: () => onSet(Math.max(min, value - step)) }, '−'),
+        h('button', { type: 'button', class: 'ib', id: id + '-dec', 'aria-label': '− ' + label, disabled: value <= min, onclick: () => onSet(Math.max(min, value - step)) }, '−'),
         h('b', { class: 'mono' }, String(value)),
-        h('button', { type: 'button', class: 'ib', id: id + '-inc', disabled: value >= max, onclick: () => onSet(Math.min(max, value + step)) }, '+')));
+        h('button', { type: 'button', class: 'ib', id: id + '-inc', 'aria-label': '+ ' + label, disabled: value >= max, onclick: () => onSet(Math.min(max, value + step)) }, '+')));
   }
 
   // ---------- sheets ----------
@@ -625,7 +862,7 @@
     const scrim = h('div', { class: 'scrim', onclick: closeSheet });
     const sh = h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': title, id: id || 'sheet' },
       h('div', { class: 'wrap' }, h('div', { class: 'grab' }),
-        h('div', { class: 'sheet-h' }, h('h3', null, title), h('button', { type: 'button', class: 'close', 'aria-label': 'Close', onclick: closeSheet }, '×')),
+        h('div', { class: 'sheet-h' }, h('h3', null, title), h('button', { type: 'button', class: 'close', 'aria-label': lang() === 'de' ? 'Schließen' : 'Close', onclick: closeSheet }, '×')),
         body));
     document.body.append(scrim, sh);
     document.body.style.overflow = 'hidden';
@@ -648,13 +885,14 @@
     const drawStage = () => { stage.innerHTML = ''; stage.append(mode === 'pic' || !hasAnim ? photo(ex, true) : figure(ex)); FIG.sweep(); };
     const toggle = hasAnim && hasPic ? segment('detail-mode', [['pic', t('photo')], ['anim', t('anim')]], mode, v => { mode = v; state.ui.detailMode = v; save(); toggle.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.id === 'detail-mode-' + v))); drawStage(); }) : null;
     drawStage();
-    const tags = [h('span', { class: 'tag' }, `${t('targets')}: ${L(SM[ex.sm])}`), h('span', { class: 'tag' }, L(EQUIP[ex.cat]))];
+    const tags = [h('span', { class: 'tag' }, L(SM[ex.sm])), h('span', { class: 'tag plain' }, L(EQUIP[ex.cat])), ex.lvl ? h('span', { class: 'tag plain' }, ex.lvl === 2 ? t('int') : t('beg')) : null];
     const body = h('div', null, stage, toggle ? h('div', { class: 'dtoggle' }, toggle) : null, h('div', { class: 'meta' }, tags));
     if (rec) {
       const desc = RDB.loc(rec, 'description', lg);
       if (desc) body.append(h('p', { class: 'desc' }, desc));
-      const mus = (list) => (list || []).map(m => RDB.muscleName(m, lg)).join(', ');
-      body.append(h('div', { class: 'facts' }, fact(t('primary'), mus(rec.primary_muscles) || '–', true), rec.secondary_muscles && rec.secondary_muscles.length ? fact(t('secondary'), mus(rec.secondary_muscles), true) : null));
+      const mrow = (m, sec) => h('div', { class: 'mb' }, h('span', null, RDB.muscleName(m, lg)), h('div', { class: 'vt' }, h('div', { class: 'vf' + (sec ? ' sec' : ''), style: `width:${sec ? 45 : 100}%` })));
+      const prim = rec.primary_muscles || [], secd = rec.secondary_muscles || [];
+      if (prim.length || secd.length) body.append(h('h4', { class: 'dh' }, t('primary') + (secd.length ? ' · ' + t('secondary') : '')), h('div', { class: 'mbars', id: 'muscles' }, prim.map(m => mrow(m)), secd.map(m => mrow(m, true))));
       const ins = RDB.loc(rec, 'instructions', lg) || [];
       if (ins.length) body.append(h('h4', { class: 'dh' }, t('instructions')), h('ol', { class: 'cues' }, ins.map(c => h('li', null, c))));
       const tips = RDB.loc(rec, 'tips', lg) || [];
@@ -739,43 +977,54 @@
     const w = week();
     const p = prof();
     const g = GOALS[p.goal];
-    const root = h('div', { class: 'wrap' });
-    root.append(h('div', { class: 'top' }, h('h2', { style: 'font-size:28px;font-weight:800' }, t('plan')),
-      h('button', { type: 'button', class: 'pill', id: 'share-plan-top', onclick: () => sharePlan(null) }, '↗ ' + t('share'))));
-    root.append(h('p', { class: 'muted', style: 'margin:0 0 12px' }, L({ en: g.den, de: g.dde })));
+    const wdNow = todayWd();
+    const root = h('div', { class: 'wrap', id: 'plan' });
+    root.append(h('div', { class: 'top' }, h('h2', null, t('yourPlan')),
+      h('button', { type: 'button', class: 'pill', id: 'share-plan-top', onclick: () => sharePlan(null) }, ic(I.share), t('share'))));
+    root.append(h('div', { class: 'tags' }, h('span', { class: 'tag' }, L(g)), h('span', { class: 'tag plain' }, t('perWeekShort').replace('{n}', p.days)),
+      h('span', { class: 'tag plain' }, `${p.tmin}–${p.tmax} ${t('min')}`), h('span', { class: 'tag plain' }, t('weekN').replace('{w}', cycleWeek())),
+      deloadNow() ? h('span', { class: 'tag warn' }, '🌙 ' + t('deload')) : null));
+    if (state.ui.planOpen === undefined) { const td = w.find(d => d.wd === wdNow); state.ui.planOpen = td ? td.i : null; }
+    const list = h('div', { class: 'dcards' });
+    for (const d of w) {
+      const open = state.ui.planOpen === d.i;
+      const card = h('section', { class: 'dcard' + (d.wd === wdNow ? ' now' : '') + (open ? ' open' : ''), id: 'plan-day-' + d.i },
+        h('button', { type: 'button', class: 'dch', id: 'plan-toggle-' + d.i, 'aria-expanded': open, onclick: () => { state.ui.planOpen = open ? null : d.i; save(); render(true); } },
+          h('span', { class: 'dbadge' }, h('b', null, WD[lang()][d.wd]), h('span', null, `${t('day')} ${d.i + 1}`)),
+          h('span', null, h('strong', null, L(d), d.edited ? ' ✎' : ''), h('small', null, `${d.items.length} ${t('exercises')} · ${liftSets(d)} ${t('sets')} · ~${d.minutes} ${t('min')}`)),
+          chev()));
+      if (open) {
+        card.append(h('div', { class: 'dbody' },
+          h('ul', { class: 'simple' }, d.items.map(it => h('li', null, h('button', { type: 'button', class: 'tlink', onclick: () => openDetail(it.ex) }, (it.fixed ? '📌 ' : '') + nameOf(it.ex)), h('span', { class: 'amt' }, rxText(it).replace(/ \/ (side|Seite)/, ''))))),
+          h('div', { class: 'dacts' },
+            h('button', { type: 'button', class: 'btn-s on', id: 'plan-open-' + d.i, onclick: () => { state.ui.tab = 'train'; state.ui.day = d.i; state.ui.dayDate = today(); state.ui.editing = false; save(); render(); window.scrollTo(0, 0); } }, t('openDay') + ' →'),
+            h('button', { type: 'button', class: 'btn-s', id: 'plan-edit-' + d.i, onclick: () => { state.ui.tab = 'train'; state.ui.day = d.i; state.ui.dayDate = today(); state.ui.editing = true; state.ui.wo = null; state.ui.eOpen = null; save(); render(); window.scrollTo(0, 0); } }, ic(I.edit), t('editInPlan')),
+            h('button', { type: 'button', class: 'btn-s', id: 'plan-share-' + d.i, onclick: () => sharePlan(d.i) }, ic(I.share), t('share')))));
+      }
+      list.append(card);
+    }
+    root.append(list);
+    root.append(h('section', { class: 'panel', id: 'volume' }, h('div', { class: 'ph-h' }, h('h3', null, t('setsPerMuscle')), h('span', null, t('lineMin'))), volBars(weeklyVolume(w)),
+      h('p', { class: 'muted', style: 'font-size:12px;margin:10px 0 0' }, t('volHelp'))));
+    root.append(h('div', { class: 'btn-row', style: 'margin-top:14px' },
+      h('button', { type: 'button', class: 'btn ghost', id: 'plan-deload', onclick: () => setDeload(!deloadNow()) }, deloadNow() ? '☀️ ' + t('deloadOff') : '🌙 ' + t('deloadBtn')),
+      h('button', { type: 'button', class: 'btn', id: 'share-plan', onclick: () => sharePlan(null) }, ic(I.share), t('sharePlan'))));
+    root.append(h('p', { class: 'muted', style: 'font-size:13px;margin:10px 2px 0' }, t('shareHelp')));
     const eqs = [...new Set(w.flatMap(d => d.items.map(it => it.ex.cat)))].map(c => L(EQUIP[c]));
     const mins = w.map(d => d.minutes);
-    root.append(h('div', { class: 'facts' },
-      fact(t('goal'), L(g)), fact(t('split'), L(SPLITS[SPLITS[p.split] && SPLITS[p.split].days.includes(+p.days) ? p.split : 'auto'])),
-      fact(t('days'), `${p.days}× / ${t('weekWord')}`), fact(t('cycleLbl'), t('cycle').replace('{w}', cycleWeek()) + (deloadNow() ? ' · ' + t('deload') : '')),
-      fact(t('timePer'), `${Math.min(...mins)}–${Math.max(...mins)} ${t('min')}`), fact(t('level'), t(p.level)),
-      fact(t('equipment'), eqs.join(', '), true)));
-    root.append(h('div', { class: 'sched' }, WD[lang()].map((n, i) => { const d = w.find(x => x.wd === i); return h('div', { class: 'sd' + (d ? ' on' : '') }, h('b', null, n), h('span', null, d ? `${t('day')} ${d.i + 1}` : t('restDay'))); })));
-    for (const d of w) {
-      const tb = h('table', { class: 'ptab' }, h('thead', null, h('tr', null, h('th', null, t('exercise')), h('th', null, t('sets')), h('th', null, t('reps')), h('th', null, t('kg')))));
-      const body = h('tbody');
-      for (const it of d.items) body.append(h('tr', { class: it.fixed ? 'fixed' : '' },
-        h('td', null, it.fixed ? '📌 ' : '', h('button', { type: 'button', class: 'tlink', onclick: () => openDetail(it.ex) }, nameOf(it.ex))), h('td', { class: 'mono' }, it.ex.cardio ? '–' : String(it.sets)),
-        h('td', { class: 'mono' }, it.ex.cardio ? `${it.reps} ${t('minutes')}` : it.reps), h('td', { class: 'mono' }, it.ex.cardio ? '–' : (kgText(it) || '–'))));
-      tb.append(body);
-      root.append(h('section', { class: 'panel pday', id: 'plan-day-' + d.i },
-        h('div', { class: 'pday-h' }, h('div', null, h('p', { class: 'eyebrow' }, `${t('day')} ${d.i + 1} · ${WD[lang()][d.wd]} · ~${d.minutes} ${t('min')}`), h('h3', null, L(d), d.edited ? ' ✎' : '')),
-          h('div', { class: 'pday-a' },
-            h('button', { type: 'button', class: 'btn-s', id: 'plan-share-' + d.i, 'aria-label': t('shareDay'), onclick: () => sharePlan(d.i) }, '↗'),
-            h('button', { type: 'button', class: 'btn-s', id: 'plan-edit-' + d.i, onclick: () => { state.ui.tab = 'train'; state.ui.day = d.i; state.ui.editing = true; save(); render(); window.scrollTo(0, 0); } }, '✎ ' + t('editInPlan')),
-            h('button', { type: 'button', class: 'btn-s', onclick: () => { state.ui.tab = 'train'; state.ui.day = d.i; state.ui.editing = false; save(); render(); window.scrollTo(0, 0); } }, t('openDay') + ' →'))),
-        h('div', { class: 'tscroll' }, tb)));
-    }
-    root.append(h('section', { class: 'panel share-panel' }, h('h3', null, '↗ ' + t('sharePlan')), h('p', { class: 'muted', style: 'font-size:13px;margin:4px 0 10px' }, t('shareHelp')),
-      h('button', { type: 'button', class: 'btn accent', id: 'share-plan', onclick: () => sharePlan(null) }, t('sharePlan'))));
-    root.append(h('section', { class: 'panel' }, h('h3', null, t('volTitle')), volBars(weeklyVolume(w)), h('p', { class: 'muted', style: 'font-size:12px;margin:8px 0 0' }, t('volHelp'))));
-    root.append(h('div', { class: 'btn-row', style: 'margin-top:12px' }, h('button', { type: 'button', class: 'btn ghost', id: 'plan-deload', onclick: () => setDeload(!deloadNow()) }, deloadNow() ? '☀️ ' + t('deloadOff') : '🌙 ' + t('deloadBtn'))));
+    root.append(h('details', { class: 'block', id: 'plan-details' }, h('summary', null, h('h3', null, t('details')), h('span', null, chev())),
+      h('div', null, h('p', { class: 'muted', style: 'margin:0 0 12px;font-size:14px' }, L({ en: g.den, de: g.dde })),
+        h('div', { class: 'facts' },
+          fact(t('split'), L(SPLITS[SPLITS[p.split] && SPLITS[p.split].days.includes(+p.days) ? p.split : 'auto'])), fact(t('level'), t(p.level)),
+          fact(t('cycleLbl'), t('cycle').replace('{w}', cycleWeek()) + (deloadNow() ? ' · ' + t('deload') : '')), fact(t('timePer'), `${Math.min(...mins)}–${Math.max(...mins)} ${t('min')}`),
+          fact(t('equipment'), eqs.join(', '), true)))));
     const prot = p.bw ? ` → ${Math.round(p.bw * 1.6)}–${Math.round(p.bw * 2.2)} g ${t('perDay')}` : '';
-    root.append(h('section', { class: 'panel' }, h('h3', null, t('notes')),
+    root.append(h('details', { class: 'block', id: 'plan-notes' }, h('summary', null, h('h3', null, t('notes')), h('span', null, chev())),
       h('ul', { class: 'simple' }, h('li', null, '⏱ ', t('noteRest')), h('li', null, '💪 ', t('noteRir')), h('li', null, '📈 ', t('prog1')), h('li', null, '🌙 ', t('prog2')),
         h('li', null, '📅 ', t('noteStick')), h('li', null, '😴 ', t('noteRecover')), h('li', null, '🚲 ', t('noteCardio')), h('li', null, '🥩 ', t('noteProtein') + prot), h('li', null, '✎ ', t('noteEdit')))));
     return root;
   }
+
   // horizontal bars: sets per muscle group with the minimum target as a tick
   function volBars(vol) {
     const keys = Object.keys(TARGETS);
@@ -896,36 +1145,26 @@
 
   // ---------- progress ----------
   function renderProgress() {
-    const root = h('div', { class: 'wrap' });
-    root.append(h('div', { class: 'top' }, h('h2', { style: 'font-size:28px;font-weight:800' }, t('progress'))));
+    const root = h('div', { class: 'wrap', id: 'progress' });
+    root.append(h('div', { class: 'top' }, h('h2', null, t('progress')), h('span', { class: 'sub' }, t('last8'))));
     const sessions = Object.keys(state.log).filter(k => sessionHasWork(state.log[k])).sort();
     const mon = thisMonday();
-    const weekCount = {};
-    let vol = 0;
-    for (const k of sessions) {
-      const d = k.split('#')[0]; const m = mondayOf(d);
-      weekCount[m] = (weekCount[m] || 0) + 1;
-      if (m === mon) for (const arr of Object.values(state.log[k].sets)) for (const s of arr) if (isDoneSet(s) && s.kg && s.reps) vol += s.kg * s.reps;
-    }
     const weeks = [];
     for (let i = 7; i >= 0; i--) { const d = new Date(mon + 'T12:00:00'); d.setDate(d.getDate() - 7 * i); weeks.push(iso(d)); }
-    const last4 = weeks.slice(4).reduce((a, m) => a + (weekCount[m] || 0), 0);
-    root.append(h('div', { class: 'stats' },
-      h('div', { class: 'stat' }, h('b', null, `${weekCount[mon] || 0}/${state.profile.days}`), h('span', null, t('thisWeek'))),
-      h('div', { class: 'stat' }, h('b', null, String(last4)), h('span', null, t('last4'))),
-      h('div', { class: 'stat' }, h('b', null, vol >= 10000 ? (vol / 1000).toFixed(1) + 'k' : String(Math.round(vol))), h('span', null, t('volume')))));
-
+    const weekCount = {};
+    let n8 = 0, sets8 = 0, vol8 = 0;
+    for (const k of sessions) {
+      const m = mondayOf(k.split('#')[0]);
+      weekCount[m] = (weekCount[m] || 0) + 1;
+      if (m < weeks[0]) continue;
+      n8++;
+      for (const arr of Object.values(state.log[k].sets)) for (const s of arr) if (isDoneSet(s)) { sets8++; vol8 += (+s.kg || 0) * (+s.reps || 0); }
+    }
+    root.append(h('div', { class: 'stats', id: 'prog-stats' }, stat(String(n8), t('trainingsWord')), stat(String(sets8), t('setsWord')), stat(fmtVol(vol8), t('movedWord'))));
+    const today0 = state.log[Object.keys(state.log).find(k => k.startsWith(today() + '#') && sessionHasWork(state.log[k]))];
     if (!sessions.length) { root.append(h('div', { class: 'panel' }, h('div', { class: 'empty' }, t('noData')))); return root; }
-    const doneVol = {};
-    for (const k of sessions) if (mondayOf(k.split('#')[0]) === mon) for (const [id, arr] of Object.entries(state.log[k].sets)) { const ex = BY_ID[id]; if (!ex || ex.cardio) continue; const g = SM[ex.sm].g; doneVol[g] = (doneVol[g] || 0) + arr.filter(isDoneSet).length; }
-    root.append(h('div', { class: 'panel' }, h('h3', null, t('volDone')), volBars(doneVol), h('p', { class: 'muted', style: 'font-size:12px;margin:8px 0 0' }, t('volHelp'))));
 
-    // workouts per week
-    const p1 = h('div', { class: 'panel' }, h('h3', null, t('perWeek')));
-    p1.append(barChart(weeks.map(m => ({ label: m.slice(8, 10) + '.' + m.slice(5, 7), v: weekCount[m] || 0, now: m === mon })), state.profile.days));
-    root.append(p1);
-
-    // per exercise
+    // heaviest set per session for one exercise
     const series = {};
     for (const k of sessions) {
       const d = k.split('#')[0];
@@ -937,77 +1176,122 @@
     const ids = Object.keys(series).sort((a, b) => series[b].length - series[a].length);
     if (ids.length) {
       if (!state.ui.progEx || !series[state.ui.progEx]) state.ui.progEx = ids[0];
-      const sel = h('select', { class: 'sel', id: 'prog-ex', 'aria-label': t('exProgress') }, ids.map(id => h('option', { value: id, selected: id === state.ui.progEx }, nameOf(BY_ID[id]))));
+      const sel = h('select', { id: 'prog-ex', 'aria-label': t('exProgress') }, ids.map(id => h('option', { value: id, selected: id === state.ui.progEx }, nameOf(BY_ID[id]))));
       const holder = h('div');
-      const drawLine = () => { holder.innerHTML = ''; holder.append(lineChart(series[state.ui.progEx])); };
-      sel.addEventListener('change', () => { state.ui.progEx = sel.value; save(); drawLine(); });
-      const p2 = h('div', { class: 'panel' }, h('h3', null, t('exProgress')), sel, holder, h('div', { class: 'muted', style: 'font-size:12px;margin-top:6px' }, t('topSet')));
-      drawLine();
-      root.append(p2);
+      const delta = h('span', { class: 'delta' });
+      const sub = h('div', { class: 'muted', style: 'font-size:12px;margin-top:8px' });
+      const draw = () => {
+        const pts = series[state.ui.progEx].slice(-8);
+        holder.innerHTML = ''; holder.append(topSetChart(pts));
+        const dv = pts.length > 1 ? pts[pts.length - 1].v - pts[0].v : 0;
+        delta.textContent = (dv > 0 ? '+' : dv < 0 ? '−' : '±') + fmtKg(Math.abs(dv)) + ' kg';
+        delta.className = 'delta' + (dv > 0 ? '' : ' flat');
+        sub.textContent = t('last8s').replace('{n}', pts.length) + ' · ' + t('topSet');
+      };
+      sel.addEventListener('change', () => { state.ui.progEx = sel.value; save(); draw(); });
+      draw();
+      root.append(h('section', { class: 'panel', id: 'prog-chart' }, h('div', { class: 'ph-h', style: 'margin-bottom:4px' }, h('h3', null, t('heaviest'))), h('div', { class: 'exsel' }, sel, delta), holder, sub));
 
-      const bests = ids.map(id => { const s = series[id]; let b = s[0]; for (const x of s) if (x.v >= b.v) b = x; return { id, b }; })
-        .sort((a, b) => (a.b.d < b.b.d ? 1 : -1)).slice(0, 8);
-      const p3 = h('div', { class: 'panel' }, h('h3', null, t('bests')));
-      for (const x of bests) p3.append(h('div', { class: 'pr' }, h('span', null, nameOf(BY_ID[x.id])), h('span', { class: 'mono' }, `${x.b.v} kg · ${x.b.d.slice(8, 10)}.${x.b.d.slice(5, 7)}.`)));
-      root.append(p3);
+      const rec = records();
+      const bests = Object.values(rec.best).sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0)).slice(0, 8);
+      root.append(h('h3', { class: 'sec-h' }, t('bests')));
+      for (const x of bests) root.append(h('div', { class: 'pr' }, h('span', { class: 'ic' }, ic(I.trophy)), h('span', null, nameOf(BY_ID[x.id]), h('small', null, ddmm(x.d))), h('b', null, `${fmtKg(x.kg)} kg × ${x.reps || '–'}`)));
     }
+    if (today0) {
+      const w = week(); const key = Object.keys(state.log).find(k => k.startsWith(today() + '#') && sessionHasWork(state.log[k]));
+      const d = w[+key.split('#')[1]];
+      if (d) root.append(h('button', { type: 'button', class: 'btn big', id: 'share-workout', style: 'margin-top:16px', onclick: () => shareWorkout(d) }, ic(I.share), t('shareWorkout')));
+    }
+    // workouts per week
+    root.append(h('section', { class: 'panel' }, h('div', { class: 'ph-h' }, h('h3', null, t('perWeek')), h('span', null, `${weekCount[mon] || 0}/${state.profile.days} ${t('thisWeek')}`)),
+      barChart(weeks.map(m => ({ label: m.slice(8, 10) + '.' + m.slice(5, 7), v: weekCount[m] || 0, now: m === mon })), +state.profile.days)));
+    const doneVol = {};
+    for (const k of sessions) if (mondayOf(k.split('#')[0]) === mon) for (const [id, arr] of Object.entries(state.log[k].sets)) { const ex = BY_ID[id]; if (!ex || ex.cardio) continue; const g = SM[ex.sm].g; doneVol[g] = (doneVol[g] || 0) + arr.filter(isDoneSet).length; }
+    root.append(h('section', { class: 'panel' }, h('div', { class: 'ph-h' }, h('h3', null, t('volDone')), h('span', null, t('lineMin'))), volBars(doneVol)));
     return root;
   }
 
   const SVGNS = 'http://www.w3.org/2000/svg';
   function svg(tag, attrs, parent) { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  // workouts per week, dashed line = planned days
   function barChart(data, target) {
-    const W = 320, H = 150, pl = 22, pb = 22, pt = 14;
+    const W = 320, H = 140, pb = 20, pt = 16;
     const max = Math.max(target, ...data.map(d => d.v), 1);
     const s = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart', role: 'img' });
     const y = v => pt + (H - pt - pb) * (1 - v / max);
-    for (let v = 0; v <= max; v += Math.max(1, Math.ceil(max / 4))) {
-      svg('line', { x1: pl, x2: W, y1: y(v), y2: y(v), class: 'grid' }, s);
-      const tx = svg('text', { x: pl - 6, y: y(v) + 3, 'text-anchor': 'end', class: 'ax' }, s); tx.textContent = v;
-    }
-    const bw = (W - pl) / data.length;
+    const bw = W / data.length;
     data.forEach((d, i) => {
-      const x = pl + i * bw + bw * 0.2, w = bw * 0.6;
-      if (d.v) svg('rect', { x, y: y(d.v), width: w, height: y(0) - y(d.v), rx: 3, class: 'barc' + (d.now ? ' now' : '') }, s);
-      const tx = svg('text', { x: x + w / 2, y: H - 6, 'text-anchor': 'middle', class: 'ax' }, s); tx.textContent = d.label;
+      const x = i * bw + bw * 0.16, w = bw * 0.68;
+      svg('rect', { x, y: d.v ? y(d.v) : y(0) - 4, width: w, height: d.v ? y(0) - y(d.v) : 4, rx: 8, class: 'barc' + (d.now ? ' now' : '') }, s);
+      if (d.v) { const tv = svg('text', { x: x + w / 2, y: y(d.v) - 5, 'text-anchor': 'middle', class: 'val' + (d.now ? ' now' : '') }, s); tv.textContent = d.v; }
+      const tx = svg('text', { x: x + w / 2, y: H - 4, 'text-anchor': 'middle', class: 'ax' }, s); tx.textContent = d.label;
     });
+    svg('line', { x1: 0, x2: W, y1: y(target), y2: y(target), class: 'tg' }, s);
     return s;
   }
-  function lineChart(pts) {
-    const W = 320, H = 170, pl = 32, pr = 12, pb = 22, pt = 18;
-    const vs = pts.map(p => p.v);
-    let lo = Math.min(...vs), hi = Math.max(...vs);
-    if (hi === lo) { hi += 5; lo = Math.max(0, lo - 5); }
-    const padv = (hi - lo) * 0.15; lo = Math.max(0, lo - padv); hi += padv;
+  // heaviest set per session, newest bar highlighted
+  function topSetChart(pts) {
+    const W = 320, H = 170, pb = 18, pt = 18;
+    const vs = pts.map(p => p.v), hi = Math.max(...vs), lo = Math.min(...vs);
+    const floor = Math.max(0, lo - Math.max(5, (hi - lo) * 0.8));
     const s = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart', role: 'img' });
-    const x = i => pts.length === 1 ? (pl + W - pr) / 2 : pl + (W - pl - pr) * i / (pts.length - 1);
-    const y = v => pt + (H - pt - pb) * (1 - (v - lo) / (hi - lo));
-    for (let k = 0; k <= 3; k++) {
-      const v = lo + (hi - lo) * k / 3;
-      svg('line', { x1: pl, x2: W - pr, y1: y(v), y2: y(v), class: 'grid' }, s);
-      const tx = svg('text', { x: pl - 6, y: y(v) + 3, 'text-anchor': 'end', class: 'ax' }, s); tx.textContent = Math.round(v);
-    }
-    const d = pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(p.v).toFixed(1)}`).join(' ');
-    if (pts.length > 1) svg('path', { d: `${d} L${x(pts.length - 1).toFixed(1)} ${y(lo)} L${x(0).toFixed(1)} ${y(lo)} Z`, class: 'area' }, s);
-    svg('path', { d, class: 'ln' }, s);
-    pts.forEach((p, i) => svg('circle', { cx: x(i), cy: y(p.v), r: i === pts.length - 1 ? 4.5 : 3, class: 'dot' + (i === pts.length - 1 ? ' end' : '') }, s));
-    const lastP = pts[pts.length - 1];
-    const tv = svg('text', { x: Math.min(x(pts.length - 1), W - pr - 4), y: y(lastP.v) - 9, 'text-anchor': 'end', class: 'val' }, s); tv.textContent = lastP.v + ' kg';
-    const t0 = svg('text', { x: pl, y: H - 6, class: 'ax' }, s); t0.textContent = pts[0].d.slice(8, 10) + '.' + pts[0].d.slice(5, 7);
-    if (pts.length > 1) { const t1 = svg('text', { x: W - pr, y: H - 6, 'text-anchor': 'end', class: 'ax' }, s); t1.textContent = lastP.d.slice(8, 10) + '.' + lastP.d.slice(5, 7); }
+    const y = v => pt + (H - pt - pb) * (1 - (v - floor) / ((hi - floor) || 1));
+    const bw = W / Math.max(pts.length, 4);
+    pts.forEach((p, i) => {
+      const now = i === pts.length - 1;
+      const x = i * bw + bw * 0.12, w = bw * 0.76;
+      svg('rect', { x, y: y(p.v), width: w, height: Math.max(6, y(floor) - y(p.v)), rx: 8, class: 'barc' + (now ? ' now' : '') }, s);
+      const tv = svg('text', { x: x + w / 2, y: y(p.v) - 5, 'text-anchor': 'middle', class: 'val' + (now ? ' now' : '') }, s); tv.textContent = fmtKg(p.v);
+    });
+    const t0 = svg('text', { x: 0, y: H - 2, class: 'ax' }, s); t0.textContent = ddmm(pts[0].d);
+    if (pts.length > 1) { const t1 = svg('text', { x: (pts.length - 1) * bw + bw * 0.88, y: H - 2, 'text-anchor': 'end', class: 'ax' }, s); t1.textContent = ddmm(pts[pts.length - 1].d); }
     return s;
   }
 
   // ---------- settings ----------
   function renderSettings() {
-    const root = h('div', { class: 'wrap' });
-    root.append(h('div', { class: 'top' }, h('h2', { style: 'font-size:28px;font-weight:800' }, t('settings'))));
-    root.append(h('h3', { style: 'font-size:17px;margin-top:8px' }, t('profile')));
-    root.append(renderSetup(true));
+    const p = prof();
+    const root = h('div', { class: 'wrap', id: 'profile' });
+    root.append(h('div', { class: 'top' }, h('h2', null, t('profile'))));
+    root.append(h('div', { class: 'phead' }, h('span', { class: 'avatar lg' }, initial()),
+      h('div', { class: 'tx' }, h('b', null, p.name || t('athlete')), h('span', null, `${t('perWeekShort').replace('{n}', p.days)} · ${L(GOALS[p.goal])}`)),
+      h('button', { type: 'button', class: 'btn-s', id: 'edit-profile', onclick: openProfileForm }, ic(I.edit), t('editInPlan'))));
+
+    root.append(h('h3', { class: 'sec-h' }, t('trainingSect')));
+    const sp = SPLITS[SPLITS[p.split] && SPLITS[p.split].days.includes(+p.days) ? p.split : 'auto'];
+    const wds = weekdays(p).slice().sort((a, b) => a - b).map(i => WD[lang()][i]).join(', ');
+    const row = (k, v, id) => h('button', { type: 'button', class: 'gi', id, onclick: openProfileForm }, h('span', null, k), h('span', { class: 'v' }, v), chev());
+    root.append(h('div', { class: 'glist' },
+      row(t('goal'), L(GOALS[p.goal]), 'pf-goal'), row(t('trainDays'), wds, 'pf-days'), row(t('timeWindow'), `${p.tmin}–${p.tmax} ${t('min')}`, 'pf-time'),
+      row(t('split'), L(sp), 'pf-split'), row(t('level'), t(p.level), 'pf-level'), row(t('bw'), p.bw ? fmtKg(p.bw) + ' kg' : '–', 'pf-bw')));
     root.append(renderRoutines());
-    root.append(h('div', { style: 'height:18px' }));
-    root.append(h('h3', { style: 'font-size:17px' }, t('backup')));
-    root.append(h('p', { class: 'muted', style: 'font-size:14px' }, t('backupHelp')));
+
+    root.append(h('h3', { class: 'sec-h' }, t('appSect')));
+    root.append(h('div', { class: 'glist' },
+      h('div', { class: 'gi col' }, h('span', null, t('lang')), segment('applang', [['de', 'Deutsch'], ['en', 'English']], lang(), v => { state.profile.lang = v; save(); render(true); })),
+      h('div', { class: 'gi col' }, h('span', null, t('theme')), segment('theme', [['dark', t('dark')], ['light', t('light')], ['auto', t('system')]], state.theme || 'dark', v => { state.theme = v; save(); applyTheme(); render(true); }))));
+
+    root.append(h('h3', { class: 'sec-h' }, t('dataSect')));
+    let armed = false;
+    const del = h('button', { type: 'button', class: 'gi danger', id: 'delete-all' }, t('resetAll'));
+    del.addEventListener('click', () => {
+      if (!armed) { armed = true; del.textContent = t('resetSure'); setTimeout(() => { armed = false; del.textContent = t('resetAll'); }, 4000); return; }
+      try { localStorage.removeItem(KEY); } catch (e) { }
+      stopRest();
+      state = { profile: null, edits: {}, routines: [], log: {}, deload: {}, exCache: {}, ui: { tab: 'train', day: null } }; render(); window.scrollTo(0, 0);
+    });
+    root.append(h('div', { class: 'glist' },
+      h('div', { class: 'gi col' }, h('span', { class: 'muted', style: 'font-size:14px' }, t('backupHelp')),
+        h('div', { class: 'btn-row' }, h('button', { type: 'button', class: 'btn ghost', id: 'export', onclick: exportData }, t('exportBtn')),
+          h('button', { type: 'button', class: 'btn ghost', id: 'import', onclick: () => importFile() }, t('importBtn')))),
+      del));
+    root.append(h('p', { class: 'muted', style: 'font-size:13px;margin:22px 2px 8px' }, t('install')));
+    root.append(credit());
+    root.append(h('p', { class: 'muted', style: 'font-size:12px;margin:0 0 20px' }, 'Satz · v5'));
+    return root;
+  }
+  function openProfileForm() { openSheet(t('adjust'), renderSetup(true), 'profile-form'); }
+  function importFile() {
     const file = h('input', { type: 'file', accept: 'application/json,.json', id: 'import-file', hidden: true });
     file.addEventListener('change', () => {
       const f = file.files && file.files[0]; if (!f) return;
@@ -1015,33 +1299,25 @@
       r.onload = () => {
         try {
           const d = JSON.parse(r.result);
-          if (!d || d.app !== 'satz' || !d.data) throw new Error('bad');
-          state = Object.assign({ profile: null, edits: {}, routines: [], log: {}, ui: { tab: 'train' } }, d.data);
-          state.ui = Object.assign({ tab: 'train' }, state.ui); save(); render(); toast(t('imported'));
+          if (!d || d.app !== 'satz' || !d.data || typeof d.data !== 'object') throw new Error('bad');
+          state = Object.assign({ profile: null, edits: {}, routines: [], log: {}, deload: {}, exCache: {}, ui: { tab: 'train' } }, d.data);
+          state.ui = Object.assign({}, state.ui, { tab: 'train', wo: null, editing: false, setup: false, dayDate: null });
+          for (const id in state.exCache || {}) { const ex = state.exCache[id]; if (!BY_ID[id] && ex && ex.id === id && SM[ex.sm]) { BY_ID[id] = ex; LIST.push(ex); } }
+          save(); applyTheme(); render(); window.scrollTo(0, 0); toast(t('imported'));
         } catch (e) { toast(t('importFail')); }
+        file.remove();
       };
       r.readAsText(f);
     });
-    root.append(h('div', { class: 'btn-row' },
-      h('button', { type: 'button', class: 'btn ghost', id: 'export', onclick: exportData }, t('exportBtn')),
-      h('button', { type: 'button', class: 'btn ghost', id: 'import', onclick: () => file.click() }, t('importBtn'))), file);
-    let armed = false;
-    const del = h('button', { type: 'button', class: 'btn danger', id: 'delete-all', style: 'margin-top:28px' }, t('resetAll'));
-    del.addEventListener('click', () => {
-      if (!armed) { armed = true; del.textContent = t('resetSure'); setTimeout(() => { armed = false; del.textContent = t('resetAll'); }, 4000); return; }
-      try { localStorage.removeItem(KEY); } catch (e) { }
-      state = { profile: null, edits: {}, routines: [], log: {}, ui: { tab: 'train' } }; render();
-    });
-    root.append(del);
-    root.append(h('p', { class: 'muted', style: 'font-size:13px;margin:22px 0 8px' }, t('install')));
-    root.append(credit());
-    root.append(h('p', { class: 'muted', style: 'font-size:12px;margin:0 0 20px' }, 'Satz · v4'));
-    return root;
+    document.body.append(file);
+    file.click();
   }
+
   function exportData() {
     const blob = new Blob([JSON.stringify({ app: 'satz', v: 1, exported: new Date().toISOString(), data: state }, null, 1)], { type: 'application/json' });
     const a = h('a', { href: URL.createObjectURL(blob), download: `satz-backup-${today()}.json` });
     document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    toast(t('exportedOk'));
   }
 
   // ---------- toast ----------
@@ -1055,32 +1331,34 @@
 
   // ---------- rest timer ----------
   let tEnd = 0, tTotal = 0, tInt = null, rang = false, wake = null;
+  const RC = 2 * Math.PI * 20;
   function timerEl() {
     let el = document.getElementById('timer');
     if (el) return el;
-    el = h('div', { class: 'timer', id: 'timer', hidden: true },
-      h('div', { class: 'bar', id: 'tbar' }),
-      h('div', { class: 'in' }, h('div', { class: 't', id: 'tt' }, '0:00'), h('div', { class: 'what', id: 'tw' }),
-        h('button', { type: 'button', id: 'tplus', onclick: () => { tEnd += 15000; tTotal += 15; rang = false; el.classList.remove('over'); } }, t('plus15')),
-        h('button', { type: 'button', id: 'tskip', onclick: stopRest }, t('done'))));
+    el = h('div', { class: 'timer', id: 'timer', hidden: true, role: 'timer' },
+      h('div', { class: 'in' },
+        h('span', { style: 'display:contents', html: `<svg class="ring" viewBox="0 0 48 48" aria-hidden="true"><circle class="bg" cx="24" cy="24" r="20"/><circle class="fg" id="tring" cx="24" cy="24" r="20" stroke-dasharray="${RC.toFixed(2)}" stroke-dashoffset="0"/></svg>` }),
+        h('div', { class: 't', id: 'tt' }, '0:00'), h('div', { class: 'what', id: 'tw' }),
+        h('button', { type: 'button', id: 'tplus', onclick: () => { tEnd += 15000; tTotal += 15; rang = false; el.classList.remove('over'); tick(); } }, t('plus15')),
+        h('button', { type: 'button', id: 'tskip', onclick: stopRest }, t('go'))));
     document.body.append(el);
     return el;
   }
   const fmt = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + pad2(s % 60); };
   function startRest(sec, name, next) {
     const el = timerEl();
-    el.querySelector('#tplus').textContent = t('plus15'); el.querySelector('#tskip').textContent = t('done');
+    el.querySelector('#tplus').textContent = t('plus15'); el.querySelector('#tskip').textContent = t('go');
     tTotal = sec; tEnd = Date.now() + sec * 1000; rang = false;
     el.hidden = false; el.classList.remove('over'); document.body.classList.add('timer-on');
-    el.querySelector('#tw').innerHTML = ''; el.querySelector('#tw').append(`${t('rest')} · ${name}`, h('small', null, next));
+    const tw = el.querySelector('#tw'); tw.innerHTML = ''; tw.append(h('span', null, next), h('small', null, name));
     clearInterval(tInt); tInt = setInterval(tick, 250); tick();
     try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { wake = l; }).catch(() => { }); } catch (e) { }
   }
   function tick() {
     const el = timerEl();
     const left = (tEnd - Date.now()) / 1000;
-    el.querySelector('#tt').textContent = left > 0 ? fmt(left) : 'Go';
-    el.querySelector('#tbar').style.width = Math.min(100, 100 * (1 - left / tTotal)) + '%';
+    el.querySelector('#tt').textContent = left > 0 ? fmt(left) : t('go');
+    el.querySelector('#tring').setAttribute('stroke-dashoffset', (RC * Math.min(1, Math.max(0, 1 - left / tTotal))).toFixed(2));
     if (left <= 0 && !rang) {
       rang = true; el.classList.add('over'); beep();
       el.querySelector('#tw').firstChild.textContent = t('restDone');
@@ -1093,6 +1371,7 @@
     document.body.classList.remove('timer-on');
     try { if (wake) { wake.release(); wake = null; } } catch (e) { }
   }
+
   let actx = null;
   function beep() {
     try {
@@ -1192,7 +1471,7 @@
           const ed = {};
           pl.d.forEach((items, i) => { ed[i] = items.filter(r => r && typeof r[0] === 'string').map(r => Object.assign({ id: r[0], sets: Math.max(1, Math.min(10, +r[1] || 3)), reps: String(r[2] || '10'), rest: +r[3] || 60, main: !!(r[5] & 1), finisher: !!(r[5] & 2) }, Array.isArray(r[4]) ? { kg: +r[4][0] || 0, kgs: r[4].slice(0, 10).map(x => Math.max(0, +x || 0)) } : +r[4] > 0 ? { kg: +r[4] } : {})); });
           state.edits[planKey()] = ed;
-          state.ui.tab = 'train'; state.ui.day = 0; state.ui.editing = false;
+          state.ui.tab = 'train'; state.ui.day = 0; state.ui.dayDate = today(); state.ui.editing = false; state.ui.wo = null; state.ui.setup = false;
           save(); clear(); closeSheet(); render(); window.scrollTo(0, 0); toast(t('planImported'));
         } }, t('usePlan'))));
     openSheet(t('sharedPlan'), body, 'shared');
