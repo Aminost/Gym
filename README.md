@@ -4,6 +4,15 @@ A small offline training app (PWA) for the gym: a weekly plan for 3–6 days, an
 
 **Open:** https://aminost.github.io/Gym/ → share menu → *Add to Home Screen*.
 
+## Design (v5 – "Satz Dark")
+Dark, high-contrast look with a lime accent (#C6F432), Space Grotesk for headings and numbers, Inter for text. Light and system themes in Profil → Design.
+- **Heute:** greeting, week strip (✓ done, today marked), today's workout card with preview and progress, *Training starten / Weiter trainieren*, this week's workouts · sets · kg moved, latest personal record.
+- **Training mode:** one exercise at a time – exercise strip on top, 🎯 target, sets as large cards with −/+ steppers for kg and reps, tick → rest timer with ring (+15 s / Los), *Tauschen* and *Nächste Übung*. *Training beenden* shows a summary (sets, duration, kg moved, new records) with *Teilen*. Closing or reloading resumes where you left off.
+- **Tag bearbeiten:** tap an exercise to open it: sets stepper, rest, rep chips (6–8 / 8–12 / 12–15 / Eigene) and a kg field per set with Pyramide / Drop-Satz / Gleich.
+- **Plan, Übungen, Fortschritt, Profil:** day cards that expand, sets per muscle, heaviest-set bar chart per exercise, personal bests, grouped profile settings with backup.
+- **Welcome screen** for first start (no account needed – data stays on the phone; restore a backup from there).
+- **Existing data is kept:** same storage key (`satz:v1`) and format; v5 only adds optional fields (`theme`, `profile.name`, UI state).
+
 ## How it works
 - **Setup:** female/male (sets the default goal), goal (glutes & legs, build muscle, toned & fit, strength, fat loss), level (beginner / intermediate), days per week, language (DE / EN).
 - **Programs per goal:** each goal has its own splits, exercise style and set/rep scheme (strength = barbell basics 3–5 reps; build muscle = bodybuilding split; glutes & legs = glute focus; toned = dumbbells/cables + cardio finish; fat loss = full-body circuits + cardio).
@@ -21,7 +30,7 @@ A small offline training app (PWA) for the gym: a weekly plan for 3–6 days, an
 - **Share a plan:** Plan tab → *Share plan* (or ↗ per day) sends the week as readable text plus a link. Opening the link in Satz shows a preview and *Use this plan* imports it (exercises, sets, reps, rest, planned kg). Logged workouts are kept.
 - **Share a workout:** after ticking sets, *Share today's workout* sends what you lifted (e.g. `Bench press: 60×8, 62,5×6`) plus total sets and kg moved.
 - **Log:** weight and reps per set, last-time values, rest timer. Progress tab shows workouts per week and the heaviest set per exercise over time.
-- **Backup:** Settings → Export / Import (JSON file).
+- **Backup:** Profil → Export / Import (JSON file), or *Sicherung wiederherstellen* on the welcome screen.
 
 ## Files
 - `js/figure.js` – mannequin renderer and animation loop
