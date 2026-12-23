@@ -4,6 +4,17 @@ A small offline training app (PWA) for the gym: a weekly plan for 3–6 days, an
 
 **Open:** https://aminost.github.io/Gym/ → share menu → *Add to Home Screen*.
 
+## Fortschritt (v6 – analytics)
+
+- **Period switch:** 4 weeks, 12 weeks, 6 months or everything. Every figure compares itself with the period before.
+- **Training calendar:** one square per day, shaded by how many sets you did, plus your current and longest run of weeks that met the plan.
+- **What stands out:** up to four findings computed from your log, such as your biggest strength gain, a muscle group below its weekly minimum, an exercise that has stalled for three sessions, how closely you kept the plan, and new records.
+- **Exercise over time:** estimated 1RM (Epley), top set or volume on a date axis, with records ringed, plus a table of your last five sessions.
+- **Volume and workouts** per week (per month for long periods), and **sets per muscle** as a weekly average against the minimum.
+- Workout time is recorded from v6 on (first to last ticked set, or start to finish). Older sessions simply have no time and are left out of the average.
+
+The design pass follows the Hallmark rules: sentence-case labels (no spaced-out capitals), every colour, font and spacing value through tokens on a 4px scale, one radius per level, emoji icons replaced by line icons, and charts with bars from zero and a single accent series.
+
 ## Design (v5 – "Satz Dark")
 Dark, high-contrast look with a lime accent (#C6F432), Space Grotesk for headings and numbers, Inter for text. Light and system themes in Profil → Design.
 - **Heute:** greeting, week strip (✓ done, today marked), today's workout card with preview and progress, *Training starten / Weiter trainieren*, this week's workouts · sets · kg moved, latest personal record.
