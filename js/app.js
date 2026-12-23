@@ -5,10 +5,17 @@
   const MOT = window.SatzMotions;
   const FIG = window.SatzFigure;
   const RDB = window.SatzRepDB;
+  const FE = window.SatzFEDB;
   const KEY = 'satz:v1';
 
   // ---------- text ----------
   const TX = {
+    l_search: ['Name, muscle or equipment', 'Name, Muskel oder Gerät'], l_favs: ['Favourites', 'Favoriten'], l_anim: ['With animation', 'Mit Animation'],
+    l_animShort: ['animated', 'animiert'], l_more: ['Show more ({n} left)', 'Mehr anzeigen ({n} weitere)'], l_none: ['Nothing matches these filters.', 'Nichts passt zu diesen Filtern.'],
+    l_noFavs: ['No favourites yet. Open an exercise and tap the star.', 'Noch keine Favoriten. Öffne eine Übung und tippe auf den Stern.'],
+    l_fav: ['Favourite', 'Favorit'], l_faved: ['Saved as favourite', 'Als Favorit gemerkt'], l_play: ['Play', 'Abspielen'], l_pause: ['Pause', 'Pause'], l_slow: ['Slow motion', 'Zeitlupe'],
+    creditFe: ['More exercises, photos and instructions from', 'Weitere Übungen, Fotos und Anleitungen aus'],
+    creditFePics: ['Its data is public domain; the photo rights are not fully settled.', 'Die Daten sind gemeinfrei; die Bildrechte sind nicht abschließend geklärt.'],
     r_4w: ['4 wk', '4 Wo.'], r_12w: ['12 wk', '12 Wo.'], r_6m: ['6 mo', '6 Mon.'], r_all: ['All', 'Alles'], rangeLbl: ['Period', 'Zeitraum'],
     vsPrev: ['vs. before', 'ggü. davor'], a_volume: ['Volume', 'Volumen'], a_avgMin: ['Avg. time', 'Ø Dauer'],
     a_cal: ['Training calendar', 'Trainingskalender'], a_since: ['since {d}', 'seit {d}'], a_less: ['less', 'weniger'], a_more: ['more', 'mehr'],
@@ -165,6 +172,7 @@
   state.ui = Object.assign({ tab: 'train', day: null }, state.ui || {});
   state.edits = state.edits || {}; state.routines = state.routines || []; state.deload = state.deload || {}; delete state.choices;
   state.exCache = state.exCache || {};
+  state.favs = Array.isArray(state.favs) ? state.favs.filter(x => typeof x === 'string') : [];
   for (const id in state.exCache) { const ex = state.exCache[id]; if (!BY_ID[id] && ex && ex.id === id && SM[ex.sm]) { BY_ID[id] = ex; LIST.push(ex); } }
   // remember RepDB-only exercises that the plan or routines use, so they survive offline starts
   function cacheExtras() {
@@ -172,7 +180,7 @@
     for (const k in state.edits) for (const d in state.edits[k]) (state.edits[k][d] || []).forEach(it => it && ids.add(it.id));
     (state.routines || []).forEach(r => ids.add(r.id));
     const keep = {};
-    ids.forEach(id => { if (typeof id === 'string' && id.startsWith('r:')) { const ex = BY_ID[id] || state.exCache[id]; if (ex) keep[id] = ex; } });
+    ids.forEach(id => { if (typeof id === 'string' && (id.startsWith('r:') || id.startsWith('f:'))) { const ex = BY_ID[id] || state.exCache[id]; if (ex) keep[id] = ex; } });
     state.exCache = keep;
   }
   function save() { cacheExtras(); try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { } }
@@ -219,10 +227,10 @@
     for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(c));
     return e;
   }
-  // RepDB picture: start and peak pose crossfaded (single pose for holds)
+  // exercise photo (RepDB, else Free Exercise DB): start and end pose crossfaded
   function photo(ex, big) {
-    const rec = RDB.recFor(ex);
-    const src = RDB.images(rec);
+    let src = RDB.images(RDB.recFor(ex));
+    if (!src.length) src = FE.images(FE.recFor(ex));
     const box = h('span', { class: 'ph' + (big ? ' big' : '') + (src.length > 1 ? ' two' : '') });
     if (!src.length) { box.classList.add('empty'); box.append(ic(I.lib)); return box; }
     src.slice(0, 2).forEach((u, i) => box.append(h('img', { src: u, alt: i ? '' : nameOf(ex), loading: 'lazy', decoding: 'async', draggable: 'false' })));
@@ -232,9 +240,28 @@
     if (!ex.m || !MOT[ex.m]) return photo(ex);
     const f = FIG.createFigure(ex, MOT[ex.m]);
     FIG.mount(f);
+    f.svg._fig = f;
     return f.svg;
   }
   const app = document.getElementById('app');
+
+  // ---------- library helpers: source, search, favourites ----------
+  const srcOf = ex => (ex.src === 'fedb' || (ex.id || '').startsWith('f:') ? 'fedb' : ex.extra ? 'repdb' : 'satz');
+  const SRC_NAME = { satz: 'Satz', repdb: 'RepDB', fedb: 'Free Exercise DB' };
+  // "Gesäß" is found as gesäß, gesass or gesaess
+  const fold = x => String(x || '').toLowerCase().replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const foldAe = x => fold(String(x || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue'));
+  const HAY = new WeakMap();
+  const both = o => (o ? `${o.en} ${o.de}` : '');
+  function hay(ex) {
+    let v = HAY.get(ex);
+    if (!v) { const sm = SM[ex.sm] || {}; const raw = [ex.en, ex.de, both(sm), both(GROUPS[sm.g]), both(EQUIP[ex.cat]), SRC_NAME[srcOf(ex)]].join(' '); v = fold(raw) + ' ' + foldAe(raw); HAY.set(ex, v); }
+    return v;
+  }
+  // every word must appear somewhere: name (EN/DE), muscle, group, equipment or source
+  const matches = (ex, q) => { const ws = fold(q).split(/\s+/).filter(Boolean); if (!ws.length) return true; const v = hay(ex); return ws.every(w => v.includes(w)); };
+  const isFav = id => state.favs.includes(id);
+  function toggleFav(id) { const i = state.favs.indexOf(id); if (i >= 0) state.favs.splice(i, 1); else state.favs.push(id); save(); }
 
   // ---------- log helpers ----------
   const sessKey = (date, day) => `${date}#${day}`;
@@ -308,7 +335,9 @@
     reset: '<path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4"/>',
     play: '<path d="M7 4.5v15l12-7.5z"/>',
     check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
-    flat: '<path d="M4 12h14M14 8l4 4-4 4"/>'
+    flat: '<path d="M4 12h14M14 8l4 4-4 4"/>',
+    star: '<path d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.6L12 16.5l-5.1 2.7 1-5.6-4.1-4 5.7-.8z"/>',
+    pause: '<path d="M8 5v14M16 5v14"/>'
   };
   const chev = () => h('span', { 'aria-hidden': 'true', style: 'display:contents', html: `<svg class="chev" viewBox="0 0 24 24">${I.chev}</svg>` });
   function renderNav(show) {
@@ -902,32 +931,61 @@
 
   function openDetail(ex) {
     const rec = RDB.recFor(ex);
+    const frec = rec ? null : FE.recFor(ex);
     const lg = lang();
     const hasAnim = ex.m && MOT[ex.m];
-    const hasPic = RDB.images(rec).length > 0;
+    const hasPic = (rec ? RDB.images(rec) : FE.images(frec)).length > 0;
     let mode = state.ui.detailMode === 'anim' && hasAnim ? 'anim' : (hasPic ? 'pic' : 'anim');
     const stage = h('div', { class: 'bigfig' });
-    const drawStage = () => { stage.innerHTML = ''; stage.append(mode === 'pic' || !hasAnim ? photo(ex, true) : figure(ex)); FIG.sweep(); };
+    let fig = null;
+    const ctl = h('div', { class: 'animctl' });
+    const drawCtl = () => {
+      ctl.innerHTML = '';
+      if (!fig) return;
+      ctl.append(
+        h('button', { type: 'button', class: 'btn-s', id: 'anim-play', 'aria-pressed': !fig.paused, onclick: () => { fig.paused = !fig.paused; fig.force = true; drawCtl(); document.getElementById('anim-play').focus(); } },
+          ic(fig.paused ? I.play : I.pause), fig.paused ? t('l_play') : t('l_pause')),
+        h('button', { type: 'button', class: 'btn-s', id: 'anim-slow', 'aria-pressed': fig.speed < 1, onclick: () => { fig.speed = fig.speed < 1 ? 1 : 0.4; fig.force = true; fig.paused = false; drawCtl(); document.getElementById('anim-slow').focus(); } },
+          t('l_slow')));
+    };
+    const drawStage = () => {
+      stage.innerHTML = '';
+      const el = mode === 'pic' || !hasAnim ? photo(ex, true) : figure(ex);
+      fig = el._fig || null;
+      stage.append(el); drawCtl(); FIG.sweep();
+    };
     const toggle = hasAnim && hasPic ? segment('detail-mode', [['pic', t('photo')], ['anim', t('anim')]], mode, v => { mode = v; state.ui.detailMode = v; save(); toggle.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.id === 'detail-mode-' + v))); drawStage(); }) : null;
     drawStage();
-    const tags = [h('span', { class: 'tag' }, L(SM[ex.sm])), h('span', { class: 'tag plain' }, L(EQUIP[ex.cat])), ex.lvl ? h('span', { class: 'tag plain' }, ex.lvl === 2 ? t('int') : t('beg')) : null];
-    const body = h('div', null, stage, toggle ? h('div', { class: 'dtoggle' }, toggle) : null, h('div', { class: 'meta' }, tags));
+    const favBtn = h('button', { type: 'button', class: 'btn-s fav', id: 'fav-toggle', 'aria-pressed': isFav(ex.id), onclick: () => {
+      toggleFav(ex.id); favBtn.setAttribute('aria-pressed', String(isFav(ex.id)));
+      favBtn.lastChild.textContent = isFav(ex.id) ? t('l_faved') : t('l_fav');
+    } }, ic(I.star), h('span', null, isFav(ex.id) ? t('l_faved') : t('l_fav')));
+    const src = srcOf(ex);
+    const tags = [h('span', { class: 'tag' }, L(SM[ex.sm])), h('span', { class: 'tag plain' }, L(EQUIP[ex.cat])), ex.lvl ? h('span', { class: 'tag plain' }, ex.lvl === 2 ? t('int') : t('beg')) : null,
+      src !== 'satz' ? h('span', { class: 'tag plain' }, SRC_NAME[src]) : null];
+    const body = h('div', null, stage, h('div', { class: 'dtoggle' }, toggle, ctl), h('div', { class: 'meta' }, tags), h('div', { class: 'dact' }, favBtn));
+    const mrow = (name, sec) => h('div', { class: 'mb' }, h('span', null, name), h('div', { class: 'vt' }, h('div', { class: 'vf' + (sec ? ' sec' : ''), style: `width:${sec ? 45 : 100}%` })));
     if (rec) {
       const desc = RDB.loc(rec, 'description', lg);
       if (desc) body.append(h('p', { class: 'desc' }, desc));
-      const mrow = (m, sec) => h('div', { class: 'mb' }, h('span', null, RDB.muscleName(m, lg)), h('div', { class: 'vt' }, h('div', { class: 'vf' + (sec ? ' sec' : ''), style: `width:${sec ? 45 : 100}%` })));
       const prim = rec.primary_muscles || [], secd = rec.secondary_muscles || [];
-      if (prim.length || secd.length) body.append(h('h4', { class: 'dh' }, t('primary') + (secd.length ? ' / ' + t('secondary') : '')), h('div', { class: 'mbars', id: 'muscles' }, prim.map(m => mrow(m)), secd.map(m => mrow(m, true))));
+      if (prim.length || secd.length) body.append(h('h4', { class: 'dh' }, t('primary') + (secd.length ? ' / ' + t('secondary') : '')), h('div', { class: 'mbars', id: 'muscles' }, prim.map(m => mrow(RDB.muscleName(m, lg))), secd.map(m => mrow(RDB.muscleName(m, lg), true))));
       const ins = RDB.loc(rec, 'instructions', lg) || [];
       if (ins.length) body.append(h('h4', { class: 'dh' }, t('instructions')), h('ol', { class: 'cues' }, ins.map(c => h('li', null, c))));
       const tips = RDB.loc(rec, 'tips', lg) || [];
       if (tips.length) body.append(h('h4', { class: 'dh' }, t('tips')), h('ul', { class: 'cues tips' }, tips.map(c => h('li', null, c))));
-    } else if (!RDB.ready() && RDB.MAP[ex.id]) body.append(h('p', { class: 'muted', style: 'font-size:13px' }, t('loadingData')));
+    } else if (frec) {
+      const prim = frec.primaryMuscles || [], secd = frec.secondaryMuscles || [];
+      if (prim.length || secd.length) body.append(h('h4', { class: 'dh' }, t('primary') + (secd.length ? ' / ' + t('secondary') : '')), h('div', { class: 'mbars', id: 'muscles' }, prim.map(m => mrow(FE.muscleName(m, lg))), secd.map(m => mrow(FE.muscleName(m, lg), true))));
+      const ins = frec.instructions || [];
+      if (ins.length) body.append(h('h4', { class: 'dh' }, t('instructions') + (lg === 'de' ? ' (Englisch)' : '')), h('ol', { class: 'cues', lang: 'en' }, ins.map(c => h('li', null, c))));
+    } else if ((!RDB.ready() && RDB.MAP[ex.id]) || (!FE.ready() && (FE.MAP[ex.id] || ex.fedb))) body.append(h('p', { class: 'muted', style: 'font-size:13px' }, t('loadingData')));
     if (ex.cues.length) body.append(h('h4', { class: 'dh' }, t('quick')), h('ol', { class: 'cues' }, ex.cues.map(c => h('li', null, lg === 'de' ? c[1] : c[0]))));
-    if (rec) body.append(credit());
+    if (rec) body.append(credit('repdb')); else if (frec) body.append(credit('fedb'));
     openSheet(nameOf(ex), body, 'detail');
   }
-  function credit() {
+  function credit(src) {
+    if (src === 'fedb') return h('p', { class: 'credit' }, t('creditFe') + ' ', h('a', { href: FE.SITE, target: '_blank', rel: 'noopener nofollow' }, 'Free Exercise DB'), '. ' + t('creditFePics'));
     return h('p', { class: 'credit' }, t('credit') + ' ', h('a', { href: 'https://repdb.co', target: '_blank', rel: 'noopener nofollow' }, 'RepDB (repdb.co)'));
   }
 
@@ -943,16 +1001,16 @@
     const usedOn = {};
     w.forEach(d => d.items.forEach(it => { if (!it.fixed && d.i !== dayIdx) (usedOn[it.id] = usedOn[it.id] || []).push(d.i); }));
     let grp = mode === 'routine' ? 'cardio' : (replaceIdx != null ? SM[day.items[replaceIdx].ex.sm].g : 'all');
-    let eq = 'all', term = '';
+    let eq = 'all', term = '', limit = PAGE;
     const list = h('div');
     const gChips = h('div', { class: 'chips', id: 'pick-groups' });
     const eChips = h('div', { class: 'chips', id: 'pick-eq', style: 'margin-top:6px' });
     const q = h('input', { class: 'search', id: 'pick-search', type: 'search', placeholder: t('search') });
-    q.addEventListener('input', () => { term = q.value.trim().toLowerCase(); drawList(); });
+    q.addEventListener('input', () => { term = q.value; limit = PAGE; drawList(); });
     const drawChips = () => {
       gChips.innerHTML = ''; eChips.innerHTML = '';
-      for (const g of ['all', ...Object.keys(GROUPS)]) gChips.append(h('button', { type: 'button', class: 'chip', 'aria-pressed': grp === g, onclick: () => { grp = g; drawChips(); drawList(); } }, g === 'all' ? t('all') : L(GROUPS[g])));
-      for (const c of ['all', ...Object.keys(EQUIP)]) eChips.append(h('button', { type: 'button', class: 'chip', 'aria-pressed': eq === c, onclick: () => { eq = c; drawChips(); drawList(); } }, c === 'all' ? t('all') : L(EQUIP[c])));
+      for (const g of ['all', ...Object.keys(GROUPS)]) gChips.append(h('button', { type: 'button', class: 'chip', 'aria-pressed': grp === g, onclick: () => { grp = g; limit = PAGE; drawChips(); drawList(); } }, g === 'all' ? t('all') : L(GROUPS[g])));
+      for (const c of ['all', ...Object.keys(EQUIP)]) eChips.append(h('button', { type: 'button', class: 'chip', 'aria-pressed': eq === c, onclick: () => { eq = c; limit = PAGE; drawChips(); drawList(); } }, c === 'all' ? t('all') : L(EQUIP[c])));
     };
     const choose = ex => {
       if (mode === 'routine') { closeSheet(); openRoutineForm({ id: ex.id, pos: 'end', amount: ex.cardio ? 10 : 2, reps: '12', days: 'all' }, null); return; }
@@ -969,19 +1027,23 @@
       for (const o of opts) {
         if (grp !== 'all' && SM[o.ex.sm].g !== grp) continue;
         if (eq !== 'all' && o.ex.cat !== eq) continue;
-        if (term && !(o.ex.en + ' ' + o.ex.de).toLowerCase().includes(term)) continue;
+        if (!matches(o.ex, term)) continue;
         (bySm[o.ex.sm] = bySm[o.ex.sm] || []).push(o);
       }
       const rank = sm => (bySm[sm].every(o => o.blockedBy) ? 1 : 0);
       const keys = Object.keys(bySm).sort((a, b) => rank(a) - rank(b));
-      if (!keys.length) list.append(h('div', { class: 'empty' }, '–'));
+      if (!keys.length) list.append(h('div', { class: 'empty' }, t('l_none')));
+      let shown = 0, total = 0;
+      keys.forEach(k => { total += bySm[k].length; });
       for (const sm of keys) {
+        if (shown >= limit) break;
+        const items = bySm[sm].slice(0, limit - shown); shown += items.length;
         const g = h('div', { class: 'lib-group' }, h('h3', null, L(SM[sm]), h('span', null, String(bySm[sm].length))));
         const rows = h('div', { class: 'rows' });
-        for (const o of bySm[sm]) {
+        for (const o of items) {
           const blocked = !!o.blockedBy;
           const used = usedOn[o.ex.id] || [];
-          const eqTxt = L(EQUIP[o.ex.cat]) + (o.ex.extra ? ', RepDB' : '');
+          const eqTxt = L(EQUIP[o.ex.cat]) + (srcOf(o.ex) !== 'satz' ? ', ' + SRC_NAME[srcOf(o.ex)] : '');
           const why = blocked ? `${t('blockedBy')} ${nameOf(o.blockedBy)}` : (used.length ? `${eqTxt}, ${t('usedOn')} ${used.map(d => WD[lang()][w[d].wd]).join(', ')}` : eqTxt);
           rows.append(h('button', { type: 'button', class: 'row' + (blocked ? ' blocked' : ''), disabled: blocked, id: 'opt-' + o.ex.id, onclick: () => choose(o.ex) },
             h('span', { class: 'mini' }, figure(o.ex)),
@@ -990,6 +1052,7 @@
         }
         g.append(rows); list.append(g);
       }
+      if (total > shown) list.append(h('button', { type: 'button', class: 'btn ghost more', id: 'pick-more', onclick: () => { limit += PAGE; drawList(); } }, t('l_more').replace('{n}', total - shown)));
       FIG.sweep();
     };
     drawChips(); drawList();
@@ -1129,43 +1192,76 @@
 
   // ---------- library ----------
   function renderLibrary() {
-    const root = h('div', { class: 'wrap' });
+    const root = h('div', { class: 'wrap', id: 'library' });
     const ui = state.ui;
-    ui.libGroup = ui.libGroup || 'all'; ui.libEq = ui.libEq || 'all';
-    root.append(h('div', { class: 'top' }, h('h2', { style: 'font-size:28px;font-weight:800' }, t('library')), h('span', { class: 'pill mono' }, String(LIST.length))));
-    const q = h('input', { class: 'search', id: 'lib-search', type: 'search', placeholder: t('search'), value: ui.libQ || '' });
-    const gChips = h('div', { class: 'chips', id: 'lib-groups', style: 'margin-top:10px' });
-    const eChips = h('div', { class: 'chips', id: 'lib-eq', style: 'margin-top:6px' });
-    const list = h('div');
+    ui.libGroup = ui.libGroup || 'all'; ui.libEq = ui.libEq || 'all'; ui.libSrc = ui.libSrc || 'all';
+    const count = h('span', { class: 'pill mono', id: 'lib-count' });
+    root.append(h('div', { class: 'top' }, h('h2', null, t('library')), count));
+    const q = h('input', { class: 'search', id: 'lib-search', type: 'search', placeholder: t('l_search'), 'aria-label': t('search'), value: ui.libQ || '' });
+    const sChips = h('div', { class: 'chips', id: 'lib-src', style: 'margin-top:12px' });
+    const gChips = h('div', { class: 'chips', id: 'lib-groups', style: 'margin-top:8px' });
+    const eChips = h('div', { class: 'chips', id: 'lib-eq', style: 'margin-top:8px' });
+    const list = h('div', { id: 'lib-list' });
+    let limit = PAGE;
+    const SRCS = [['all', t('all')], ['fav', t('l_favs')], ['anim', t('l_anim')], ['satz', 'Satz'], ['repdb', 'RepDB'], ['fedb', 'Free Exercise DB']];
+    const pass = ex => {
+      const s = ui.libSrc;
+      if (s === 'fav' && !isFav(ex.id)) return false;
+      if (s === 'anim' && !(ex.m && MOT[ex.m])) return false;
+      if ((s === 'satz' || s === 'repdb' || s === 'fedb') && srcOf(ex) !== s) return false;
+      if (ui.libGroup !== 'all' && SM[ex.sm].g !== ui.libGroup) return false;
+      if (ui.libEq !== 'all' && ex.cat !== ui.libEq) return false;
+      return matches(ex, ui.libQ);
+    };
+    const chipRow = (box, items, cur, set) => { box.innerHTML = ''; for (const [k, lbl] of items) box.append(h('button', { type: 'button', class: 'chip', id: box.id + '-' + k, 'aria-pressed': cur === k, onclick: () => { set(k); limit = PAGE; save(); draw(); } }, lbl)); };
     const draw = () => {
-      gChips.innerHTML = ''; eChips.innerHTML = '';
-      for (const g of ['all', ...Object.keys(GROUPS)]) gChips.append(h('button', { type: 'button', class: 'chip', 'aria-pressed': ui.libGroup === g, onclick: () => { ui.libGroup = g; save(); draw(); } }, g === 'all' ? t('all') : L(GROUPS[g])));
-      for (const c of ['all', ...Object.keys(EQUIP)]) eChips.append(h('button', { type: 'button', class: 'chip', 'aria-pressed': ui.libEq === c, onclick: () => { ui.libEq = c; save(); draw(); } }, c === 'all' ? t('all') : L(EQUIP[c])));
+      chipRow(sChips, SRCS, ui.libSrc, k => { ui.libSrc = k; });
+      chipRow(gChips, [['all', t('all')], ...Object.keys(GROUPS).map(g => [g, L(GROUPS[g])])], ui.libGroup, k => { ui.libGroup = k; });
+      chipRow(eChips, [['all', t('all')], ...Object.keys(EQUIP).map(c => [c, L(EQUIP[c])])], ui.libEq, k => { ui.libEq = k; });
+      const hits = LIST.filter(pass);
+      count.textContent = hits.length === LIST.length ? String(LIST.length) : `${hits.length} / ${LIST.length}`;
       list.innerHTML = '';
-      const term = (q.value || '').trim().toLowerCase();
-      const bySm = {};
-      for (const ex of LIST) {
-        if (ui.libGroup !== 'all' && SM[ex.sm].g !== ui.libGroup) continue;
-        if (ui.libEq !== 'all' && ex.cat !== ui.libEq) continue;
-        if (term && !(ex.en + ' ' + ex.de).toLowerCase().includes(term)) continue;
-        (bySm[ex.sm] = bySm[ex.sm] || []).push(ex);
-      }
-      const keys = Object.keys(bySm);
-      if (!keys.length) list.append(h('div', { class: 'empty' }, '–'));
-      for (const sm of keys) {
-        const g = h('div', { class: 'lib-group' }, h('h3', null, L(SM[sm]), h('span', null, String(bySm[sm].length))));
-        const rows = h('div', { class: 'rows' });
-        for (const ex of bySm[sm]) rows.append(h('button', { type: 'button', class: 'row', onclick: () => openDetail(ex) },
-          h('span', { class: 'mini' }, figure(ex)), h('span', null, h('b', null, nameOf(ex)), h('small', null, L(EQUIP[ex.cat]) + (ex.extra ? ', RepDB' : ''))), h('span', { class: 'badge' }, ex.lvl === 2 ? t('int') : t('beg'))));
-        g.append(rows); list.append(g);
-      }
+      if (!hits.length) { list.append(h('div', { class: 'empty' }, ui.libSrc === 'fav' && !state.favs.length ? t('l_noFavs') : t('l_none'))); return; }
+      list.append(exGroups(hits, limit, ex => openDetail(ex), () => { limit += PAGE; draw(); }, 'lib-more'));
       FIG.sweep();
     };
-    q.addEventListener('input', () => { ui.libQ = q.value; draw(); });
-    root.append(q, gChips, eChips, list);
+    q.addEventListener('input', () => { ui.libQ = q.value; limit = PAGE; draw(); });
+    root.append(q, sChips, gChips, eChips, list);
     draw();
-    root.append(RDB.ready() ? credit() : h('p', { class: 'credit' }, rdbFailed ? t('rdbOffline') : t('loadingData')));
+    root.append(sourceCredits());
     return root;
+  }
+  const PAGE = 60;
+  // grouped by muscle, at most `limit` rows, then a button for the rest
+  function exGroups(hits, limit, onPick, onMore, moreId, rowOf) {
+    const box = h('div');
+    const bySm = {}, keys = [];
+    for (const ex of hits) { if (!bySm[ex.sm]) { bySm[ex.sm] = []; keys.push(ex.sm); } bySm[ex.sm].push(ex); }
+    let shown = 0;
+    for (const sm of keys) {
+      if (shown >= limit) break;
+      const items = bySm[sm].slice(0, limit - shown); shown += items.length;
+      const g = h('div', { class: 'lib-group' }, h('h3', null, L(SM[sm]), h('span', null, String(bySm[sm].length))));
+      const rows = h('div', { class: 'rows' });
+      for (const ex of items) rows.append(rowOf ? rowOf(ex) : exRow(ex, onPick));
+      g.append(rows); box.append(g);
+    }
+    if (hits.length > shown) box.append(h('button', { type: 'button', class: 'btn ghost more', id: moreId, onclick: onMore }, t('l_more').replace('{n}', hits.length - shown)));
+    return box;
+  }
+  function exRow(ex, onPick) {
+    const src = srcOf(ex);
+    return h('button', { type: 'button', class: 'row', id: 'lib-' + ex.id.replace(/[^\w-]/g, '_'), onclick: () => onPick(ex) },
+      h('span', { class: 'mini' }, figure(ex)),
+      h('span', null, h('b', null, nameOf(ex), isFav(ex.id) ? h('span', { class: 'fav-mark', 'aria-label': t('l_fav') }, ic(I.star)) : null),
+        h('small', null, L(EQUIP[ex.cat]) + (src !== 'satz' ? ', ' + SRC_NAME[src] : ex.m && MOT[ex.m] ? ', ' + t('l_animShort') : ''))),
+      h('span', { class: 'badge' }, ex.lvl === 2 ? t('int') : t('beg')));
+  }
+  function sourceCredits() {
+    const box = h('div', { class: 'credits' });
+    box.append(RDB.ready() ? credit('repdb') : h('p', { class: 'credit' }, rdbFailed ? t('rdbOffline') : t('loadingData')));
+    if (FE.ready()) box.append(credit('fedb'));
+    return box;
   }
 
   // ---------- progress ----------
@@ -1483,7 +1579,7 @@
           h('button', { type: 'button', class: 'btn ghost', id: 'import', onclick: () => importFile() }, t('importBtn')))),
       del));
     root.append(h('p', { class: 'muted', style: 'font-size:13px;margin:22px 2px 8px' }, t('install')));
-    root.append(credit());
+    root.append(sourceCredits());
     root.append(h('p', { class: 'muted', style: 'font-size:12px;margin:0 0 20px' }, 'Satz v6'));
     return root;
   }
@@ -1652,7 +1748,7 @@
       if (!(SPLITS[pl.p.split] && SPLITS[pl.p.split].days.includes(pl.d.length))) pl.p.split = 'auto';
     }
     catch (e) { clear(); toast(t('badLink')); return; }
-    const nm = id => (BY_ID[id] ? nameOf(BY_ID[id]) : id.replace(/^r:/, '').replace(/[-_]/g, ' '));
+    const nm = id => (BY_ID[id] ? nameOf(BY_ID[id]) : id.replace(/^[rf]:/, '').replace(/[-_]/g, ' '));
     const wds = pl.p.wdays ? pl.p.wdays.slice().sort((a, b) => a - b) : weekdays({ days: pl.d.length });
     const body = h('div', null, h('p', { class: 'muted', style: 'margin:0 0 10px' }, t('sharedLead')),
       h('div', { class: 'facts' }, fact(t('goal'), L(GOALS[pl.p.goal])), fact(t('days'), `${pl.p.days}× / ${t('weekWord')}`)),
@@ -1679,17 +1775,21 @@
   function mergeRepDB() {
     for (const ex of RDB.extras()) if (!BY_ID[ex.id]) { BY_ID[ex.id] = ex; LIST.push(ex); }
   }
+  function mergeFE() {
+    for (const ex of FE.extras(LIST.map(e => e.en))) if (!BY_ID[ex.id]) { BY_ID[ex.id] = ex; LIST.push(ex); }
+  }
   function boot() {
-    RDB.load().then(() => {
-      mergeRepDB();
-      const a = document.activeElement;
-      const typing = a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT');
+    Promise.allSettled([RDB.load(), FE.load()]).then(([a, b]) => {
+      if (a.status === 'fulfilled') mergeRepDB(); else rdbFailed = true;
+      if (b.status === 'fulfilled') mergeFE();
+      const el = document.activeElement;
+      const typing = el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT');
       if (!sheetEls && !typing) render();
       else if (sheetEls && sheetEls[1].id === 'shared') checkSharedPlan();
-    }).catch(() => { rdbFailed = true; if (state.ui.tab === 'library' && !sheetEls) render(); });
+    });
   }
   let rdbFailed = false;
-  window.addEventListener('online', () => { if (!RDB.ready()) { rdbFailed = false; boot(); } });
+  window.addEventListener('online', () => { if (!RDB.ready() || !FE.ready()) { rdbFailed = false; boot(); } });
 
   render();
   checkSharedPlan();

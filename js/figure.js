@@ -1,5 +1,5 @@
 /* Satz – mannequin renderer.
-   Every exercise is two poses (A ↔ B) on a 200×200 canvas, side view facing right
+   Every exercise is two poses (A ↔ B) on a 200×200 canvas, blended by joint angle so limbs keep their length, side view facing right
    unless motion.v === 'f' (front view). Joints: h head, n neck/shoulder, p hip,
    le/lh far elbow/hand, re/rh near elbow/hand, lk/lf far knee/ankle, rk/rf near knee/ankle. */
 (function () {
@@ -25,6 +25,32 @@
   const unit = a => mul(a, 1 / len(a));
   const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
   const f1 = v => v.toFixed(1);
+  const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const ang = v => Math.atan2(v[1], v[0]);
+  const angLerp = (a, b, t) => { let d = b - a; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return a + d * t; };
+  // the skeleton as bones hanging off the hip, so poses blend by joint angle and bones keep their length
+  const BONES = [['p', 'n'], ['n', 'h'], ['n', 're'], ['re', 'rh'], ['n', 'le'], ['le', 'lh'], ['p', 'rk'], ['rk', 'rf'], ['p', 'lk'], ['lk', 'lf']];
+  const LIMBS = [['p', 'rk', 'rf'], ['p', 'lk', 'lf'], ['n', 're', 'rh'], ['n', 'le', 'lh']];
+  // two-bone IK: put `end` on `target`, keep both bone lengths, bend the middle joint toward `hint`
+  const side = (R, M, E) => Math.sign((E[0] - R[0]) * (M[1] - R[1]) - (E[1] - R[1]) * (M[0] - R[0]));
+  function reach(q, r, m, e, target, l1, l2, hint, sgn) {
+    const R = q[r], d = sub(target, R);
+    const D = Math.max(Math.abs(l1 - l2) + 0.01, Math.min(len(d), l1 + l2 - 0.01));
+    const u = unit(d), a = (l1 * l1 - l2 * l2 + D * D) / (2 * D), hh = Math.sqrt(Math.max(0, l1 * l1 - a * a));
+    const base = add(R, mul(u, a)), nrm = [-u[1], u[0]];
+    const m1 = add(base, mul(nrm, hh)), m2 = add(base, mul(nrm, -hh));
+    q[m] = sgn ? (side(R, m1, target) === sgn ? m1 : m2) : (dist(m1, hint) <= dist(m2, hint) ? m1 : m2);
+    q[e] = add(R, mul(u, D));
+  }
+  // smootherstep, with a short pause at both ends of the rep
+  const ease = t => t * t * t * (t * (6 * t - 15) + 10);
+  function tempo(x) {
+    if (x < 0.08) return 0;
+    if (x < 0.46) return ease((x - 0.08) / 0.38);
+    if (x < 0.56) return 1;
+    if (x < 0.96) return 1 - ease((x - 0.56) / 0.4);
+    return 0;
+  }
 
   function seg(el, a, b) {
     el.setAttribute('x1', f1(a[0])); el.setAttribute('y1', f1(a[1]));
@@ -58,6 +84,7 @@
     const front = M.v === 'f';
     const face = M.face || 1;
     const svg = mk('svg', { viewBox: '0 0 200 200', class: 'fig', 'aria-hidden': 'true' });
+    const shadow = mk('ellipse', { cx: 100, cy: 189, rx: 30, ry: 4, class: 'shadow' }, svg);
     mk('line', { x1: 6, y1: 189, x2: 194, y2: 189, class: 'floor' }, svg);
     const scene = (ex.scene || '') + (M.scene || '');
     if (scene) { const g = mk('g', { class: 'scene' }, svg); g.innerHTML = scene; }
@@ -128,9 +155,52 @@
 
     function pt(q, j) { return Array.isArray(j) ? j : q[j]; }
 
+    // pose blending: angles for free limbs, IK for planted hands and feet and for hands or feet on a bar,
+    // handle or sled whose elbow or knee moves (those travel the straight path of the equipment)
+    const angA = {}, angB = {}, lenA = {}, lenB = {};
+    const dAng = {};
+    for (const [a, b] of BONES) {
+      const va = sub(A[b], A[a]), vb = sub(B[b], B[a]); angA[b] = ang(va); angB[b] = ang(vb); lenA[b] = len(va); lenB[b] = len(vb);
+      // turn the way that stays closest to the drawn path (matters for swings near 180°)
+      let d = angLerp(0, angB[b] - angA[b], 1);
+      const mid = mul(add(va, vb), 0.5), l = (lenA[b] + lenB[b]) / 2;
+      const at = x => [Math.cos(angA[b] + x / 2) * l, Math.sin(angA[b] + x / 2) * l];
+      const alt = d > 0 ? d - 2 * Math.PI : d + 2 * Math.PI;
+      if (dist(at(alt), mid) < dist(at(d), mid) - 0.5) d = alt;
+      dAng[b] = d;
+    }
+    const held = new Set();
+    [eq.bb, eq.ez, eq.sled].forEach(j => typeof j === 'string' && held.add(j));
+    (eq.db || []).concat(eq.kb || [], eq.pad || []).forEach(j => typeof j === 'string' && held.add(j));
+    (eq.cable || []).concat(eq.line || [], eq.band || []).forEach(c => Array.isArray(c) && c.forEach(j => typeof j === 'string' && held.add(j)));
+    if (eq.barh) { held.add('rh'); held.add('lh'); }
+    const ikMode = {}, bend = {};
+    for (const [r, m, e] of LIMBS) {
+      // which way the elbow or knee points; IK only where both drawn poses agree, so the joint never flips mid-rep
+      const sa = side(A[r], A[m], A[e]), sb = side(B[r], B[m], B[e]);
+      bend[e] = sa === sb ? sa : 0;
+      if (dist(A[e], B[e]) < 2.5) ikMode[e] = 'fix';
+      else if (held.has(e) && dist(A[m], B[m]) >= 2.5 && bend[e]) ikMode[e] = 'path';
+    }
+    function pose(s) {
+      const q = { p: lerp(A.p, B.p, s) };
+      for (const [a, b] of BONES) {
+        const t = angA[b] + dAng[b] * s, l = lenA[b] + (lenB[b] - lenA[b]) * s;
+        q[b] = [q[a][0] + Math.cos(t) * l, q[a][1] + Math.sin(t) * l];
+      }
+      for (const [r, m, e] of LIMBS) {
+        if (!ikMode[e]) continue;
+        const l1 = lenA[m] + (lenB[m] - lenA[m]) * s, l2 = lenA[e] + (lenB[e] - lenA[e]) * s;
+        reach(q, r, m, e, lerp(A[e], B[e], s), l1, l2, q[m], bend[e]);
+      }
+      return q;
+    }
+
     function update(s) {
-      const q = {};
-      for (const j of J) q[j] = lerp(A[j], B[j], s);
+      const q = pose(s);
+      const fx = (q.rf[0] + q.lf[0] + q.p[0]) / 3;
+      shadow.setAttribute('cx', f1(fx));
+      shadow.setAttribute('rx', f1(Math.max(22, Math.min(46, Math.abs(q.rf[0] - q.lf[0]) / 2 + 22))));
       seg(parts.lthigh, q.p, q.lk); seg(parts.lshin, q.lk, q.lf);
       seg(parts.lupper, q.n, q.le); seg(parts.lfore, q.le, q.lh);
       seg(parts.torso, q.n, q.p);
@@ -203,7 +273,7 @@
     }
 
     update(0);
-    return { svg, update, dur: M.dur || ex.dur || 2600, hold: M.hold };
+    return { svg, update, pose, dur: M.dur || ex.dur || 2600, hold: M.hold, t: 0, speed: 1, paused: false, force: false };
   }
 
   // One animation loop for every figure on screen.
@@ -221,16 +291,17 @@
   }
   function sweep() { for (const f of live) if (!f.svg.isConnected) { live.delete(f); if (io) io.unobserve(f.svg); } }
 
+  // each figure keeps its own clock, so it can pause or run in slow motion;
+  // with reduced motion a figure rests at its end pose unless someone presses play
+  let last = 0;
   function frame(now) {
+    const dt = last ? Math.min(100, now - last) : 0; last = now;
     for (const f of live) {
       if (!visible.has(f.svg)) continue;
-      let s;
-      if (reduce.matches) s = 1;
-      else {
-        const x = (now % f.dur) / f.dur;
-        s = 0.5 - 0.5 * Math.cos(2 * Math.PI * x);
-      }
-      f.update(s);
+      if (reduce.matches && !f.force) { if (f.shown !== 1) { f.update(1); f.shown = 1; } continue; }
+      if (!f.paused) f.t += dt * f.speed;
+      const s = tempo((f.t % f.dur) / f.dur);
+      if (s !== f.shown) { f.update(s); f.shown = s; }
     }
     requestAnimationFrame(frame);
   }
